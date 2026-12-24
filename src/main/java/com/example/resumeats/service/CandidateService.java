@@ -93,6 +93,18 @@ public class CandidateService {
 	            .map(candidate -> mapToSearchResponse(candidate))
 	            .toList();
 	}
+	
+	public Page<CandidateSearchResponse> searchCandidateByJobAndMinScore(
+	        Long jobId,
+	        double minScore,
+	        Pageable pageable) {
+
+	    return matchRepository
+	            .findByJobPosting_IdAndMatchScoreGreaterThanEqual(
+	                    jobId, minScore, pageable)
+	            .map(matchResult -> mapToSearchResponse(
+	                    matchResult.getCandidate()));
+	}
 	private CandidateSearchResponse mapToSearchResponse(Candidate candidate) {
 
 	    Set<String> skillNames = candidate.getSkills()

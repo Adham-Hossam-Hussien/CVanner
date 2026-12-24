@@ -89,4 +89,41 @@ public class CandidateController {
 		Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sortBy));
 		return ResponseEntity.ok(candidateService.getAllCandidates(pageable));
 	}
+	
+	@GetMapping("/search/by-job/page")
+	public ResponseEntity<Page<CandidateSearchResponse>> searchByJobAndMinScorePage(
+	        @RequestParam Long jobId,
+	        @RequestParam double minScore,
+	        @RequestParam(defaultValue = "0") int page,
+	        @RequestParam(defaultValue = "10") int size,
+	        @RequestParam(defaultValue = "name") String sortBy,
+	        @RequestParam(defaultValue = "ASC") String direction) {
+
+		if (!List.of("candidate.id", "candidate.name", "candidate.email").contains(sortBy)) {
+		    throw new IllegalArgumentException("Invalid sort field: " + sortBy);
+		}
+
+		if (page < 0) {
+		    throw new IllegalArgumentException("Page number cannot be negative");
+		}
+
+		if (size <= 0 || size > 100) {
+		    throw new IllegalArgumentException("Page size must be between 1 and 100");
+		}
+		Sort.Direction sortDirection = Sort.Direction.fromString(direction);
+
+		Pageable pageable = PageRequest.of(
+		        page,
+		        size,
+		        Sort.by(sortDirection, sortBy)
+		);
+		
+		return ResponseEntity.ok(
+		        candidateService.searchCandidateByJobAndMinScore(
+		                jobId,
+		                minScore,
+		                pageable
+		        )
+		);
+	}
 }
