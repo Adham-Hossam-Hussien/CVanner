@@ -2,7 +2,7 @@
 
 CVanner compares a CV with a job offer. The goal is to show how well the two match, what the CV is missing for that job, and what the candidate should do to improve their chances of being accepted.
 
-> **Status:** early development. The backend can read a PDF CV, save candidates and jobs, and score how well their skills match. The frontend is still the starter React app and isn't connected to the backend.
+> **Status:** early development. The backend can read a PDF CV, save candidates and jobs, and score how well their skills match. The frontend is an empty React app, ready to build on.
 
 ## How it works
 
@@ -70,6 +70,8 @@ npm run dev
 ```
 
 Open http://localhost:5173.
+
+In development, requests to `/api` are forwarded to the backend at http://localhost:8081, so call paths like `/api/jobs/page?title=java` without a host. This applies only to `npm run dev`. A deployed site will need its own routing to the backend.
 
 Run these from `frontend/`:
 
