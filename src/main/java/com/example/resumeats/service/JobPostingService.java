@@ -3,6 +3,8 @@ package com.example.resumeats.service;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,7 +44,12 @@ public class JobPostingService {
 		
 		return jobPostingRepositry.save(jobPosting);
 	}
-		
+	@Transactional(readOnly = true)
+	   public Page<JobPosting> findByJobTitle(String title , Pageable pageable){
+		   
+		   return jobPostingRepositry.findByTitleContainingIgnoreCase(title, pageable);
+			
+		}
 	}
 	
 
