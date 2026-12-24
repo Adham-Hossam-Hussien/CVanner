@@ -2,7 +2,7 @@
 
 CVanner compares a CV with a job offer. The goal is to show how well the two match, what the CV is missing for that job, and what the candidate should do to improve their chances of being accepted.
 
-> **Status:** early development. The backend can read a PDF CV, save candidates and jobs, and score how well their skills match. The frontend is an empty React app, ready to build on.
+> **Status:** early development. The backend can read a PDF CV, save candidates and jobs, and score how well their skills match. The site has a landing page and a page where a job seeker uploads a CV, pastes a whole job offer and sees the match.
 
 ## How it works
 
@@ -14,11 +14,11 @@ CVanner compares a CV with a job offer. The goal is to show how well the two mat
 
 Not built yet:
 
-- Listing which required skills are missing (the API returns only the counts)
+- Returning the missing skills from the API (the screen works them out itself)
 - Advice on what to improve
 - Reading experience and education from the CV
-- Picking out required skills from a job description
-- The user interface
+- Checking skills outside the fixed list of 26
+- Picking out required skills from a job description in the API (the screen does it in the browser and sends only the skills)
 
 ## Tech stack
 
@@ -69,7 +69,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. The landing page is at `/` and the matching page is at `/check.html`.
 
 In development, requests to `/api` are forwarded to the backend at http://localhost:8081, so call paths like `/api/jobs/page?title=java` without a host. This applies only to `npm run dev`. A deployed site will need its own routing to the backend.
 
@@ -138,7 +138,8 @@ backend/
   src/test/           Tests
 frontend/
   public/             Static files served as they are
-  src/                React app
-  index.html          Page shell
+  src/                React app and styles
+  index.html          Landing page (static, no React)
+  check.html          Shell for the matching page
   vite.config.js      Vite configuration
 ```
