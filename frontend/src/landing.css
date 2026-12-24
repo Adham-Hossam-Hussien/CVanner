@@ -1,0 +1,521 @@
+@import './base.css';
+
+h2,
+h3,
+figure,
+dl,
+dd,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+.big {
+  padding: 0.9rem 1.75rem;
+  font-size: 1.25rem;
+}
+
+/* Opening */
+
+.hero {
+  overflow: hidden;
+}
+
+.hero-grid {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: 2.5rem 3rem;
+}
+
+h1 {
+  font-size: clamp(3rem, 1.2rem + 5.2vw, 6rem);
+}
+
+.pitch p:not(.hint) {
+  max-width: 36ch;
+  margin: 1.5rem 0 1.75rem;
+  font-size: 1.25rem;
+}
+
+.pitch .hint {
+  margin-top: 1rem;
+}
+
+/* The CV on the scanner. --y is how far down the light is, from 0 to 100. */
+
+.bed {
+  --y: 100;
+  position: relative;
+  display: grid;
+}
+
+.live {
+  cursor: ns-resize;
+}
+
+.sheet {
+  position: relative;
+  grid-area: 1 / 1;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  font-size: clamp(1rem, 0.85rem + 0.5vw, 1.2rem);
+}
+
+.lit {
+  clip-path: inset(0 0 calc(100% - var(--y) * 1%) 0);
+}
+
+.dim {
+  color: var(--dim);
+  background: var(--brand-deep);
+}
+
+.sheet b {
+  padding: 0.05em 0.12em;
+  margin-inline: -0.12em;
+  font-weight: 700;
+}
+
+.lit b {
+  background: var(--match-fill);
+}
+
+.cv-name {
+  margin-bottom: 0.15em;
+  font-size: clamp(2rem, 1.2rem + 2.2vw, 3.25rem);
+}
+
+.cv-heading {
+  margin-top: 1.4em;
+  font-weight: 700;
+}
+
+.bed .light {
+  position: absolute;
+  top: calc(var(--y) * 1%);
+  right: -1.25rem;
+  left: -1.25rem;
+  margin-top: -2px;
+  pointer-events: none;
+}
+
+figcaption {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+figcaption button {
+  min-height: 2.75rem;
+  padding: 0;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.offer h2 {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.offer ul {
+  margin-top: 0.5rem;
+  list-style: none;
+}
+
+.offer li {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  border-top: 1px solid var(--line);
+}
+
+.offer .skill-state {
+  font-size: 1rem;
+}
+
+.offer svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.offer .waiting {
+  color: var(--field);
+}
+
+.offer .waiting .skill-state {
+  visibility: hidden;
+}
+
+/* Shared by the sections below the opening */
+
+:is(.steps, .gap, .paste, .ask) {
+  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+}
+
+:is(.steps, .gap, .paste, .ask) h2 {
+  max-width: 18ch;
+  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem);
+}
+
+h3 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.score {
+  font-weight: 700;
+}
+
+.score strong {
+  font-size: 3.75rem;
+  font-weight: 720;
+  font-stretch: 110%;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.rows {
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  font-weight: 700;
+  border-top: 1px solid var(--line);
+}
+
+:is(.rows, .labels) svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Steps: one form, cut into its three parts */
+
+.steps ol {
+  display: grid;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  counter-reset: step;
+  list-style: none;
+  background: var(--tint);
+}
+
+.steps ol > li {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 2.4vw, 2.25rem);
+  counter-increment: step;
+}
+
+.steps ol > li + li {
+  border-top: 2px solid var(--paper);
+}
+
+.steps h3::before {
+  content: counter(step) '. ';
+}
+
+.piece {
+  align-self: end;
+  padding: 1.25rem;
+  margin-top: 1.25rem;
+  background: var(--paper);
+}
+
+.pdf {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+  padding: 1.5rem 0.75rem;
+  overflow-wrap: anywhere;
+  border: 2px dashed var(--field);
+  border-radius: var(--radius);
+}
+
+.typed {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  height: 100%;
+  padding: 1rem;
+  line-height: 1.7;
+  border: 1px solid var(--field);
+  border-radius: var(--radius);
+}
+
+.piece .score {
+  margin-bottom: 0.75rem;
+}
+
+/* Two checks of the same CV */
+
+.gap .wrap {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+}
+
+.gap-text p {
+  max-width: 44ch;
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+}
+
+.checks {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.checks article {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 1rem;
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+}
+
+.checks h3 {
+  font-size: 1.125rem;
+}
+
+.cv-line {
+  line-height: 1.7;
+}
+
+.cv-line ins {
+  text-decoration: none;
+}
+
+.labels {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.labels dt {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.labels dd {
+  max-width: 40ch;
+  margin-top: 0.25rem;
+  color: var(--ink-soft);
+}
+
+/* Paste a job offer */
+
+.paste .wrap {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.paste label {
+  display: block;
+  margin: 1.5rem 0 0.5rem;
+  font-weight: 600;
+}
+
+.paste-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.paste-actions > * {
+  display: inline-flex;
+  align-items: center;
+}
+
+.paste .secondary {
+  color: var(--accent);
+  background: none;
+}
+
+#offer-count {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+#known-skills {
+  margin-block: 1.25rem;
+}
+
+#known-skills > div {
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+#known-skills h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+#known-skills ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin-top: 0.35rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  list-style: none;
+}
+
+#known-skills li {
+  padding: 0.05em 0.25em;
+  margin-inline: -0.25em;
+  background: linear-gradient(var(--mark), var(--mark)) left / 0% 100% no-repeat;
+  transition: background-size 220ms var(--ease-out);
+}
+
+#known-skills .named {
+  background-size: 100% 100%;
+}
+
+/* Questions */
+
+.questions {
+  display: grid;
+  gap: 2rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.questions > div {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--field);
+}
+
+.ask p {
+  max-width: 62ch;
+  margin-top: 0.5rem;
+}
+
+/* Close */
+
+.close {
+  overflow: hidden;
+}
+
+.close .wrap {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  justify-items: start;
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+.close h2 {
+  font-size: clamp(2.5rem, 1.5rem + 3.4vw, 4.5rem);
+}
+
+.close p {
+  margin-top: 1rem;
+  font-size: 1.125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #known-skills li {
+    transition: none;
+  }
+}
+
+@media (min-width: 40rem) {
+  .checks,
+  .questions {
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .checks {
+    column-gap: 1.25rem;
+  }
+
+  .labels {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 60rem) {
+  .hero-grid {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 1.05fr 1fr;
+    column-gap: 5vw;
+    padding-top: 3.5rem;
+  }
+
+  .demo {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+
+  .offer {
+    max-width: 28rem;
+  }
+
+  .steps ol {
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: 3fr 4fr 4fr;
+  }
+
+  .steps ol > li {
+    grid-row: 1 / 4;
+    grid-template-rows: subgrid;
+  }
+
+  .steps ol > li + li {
+    border-top: 0;
+    border-left: 2px solid var(--paper);
+  }
+
+  .piece {
+    align-self: stretch;
+  }
+
+  .gap .wrap {
+    grid-template-columns: 1fr 1.35fr;
+    align-items: center;
+  }
+
+  .labels {
+    grid-column: 1 / -1;
+  }
+
+  .paste .wrap {
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+  }
+
+  .close .wrap {
+    grid-template-columns: 1fr auto;
+  }
+}
