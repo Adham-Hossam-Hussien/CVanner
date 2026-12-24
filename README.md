@@ -1,24 +1,65 @@
 # CVanner
 
-CVanner compares a CV with a job offer. It shows how well the two match, what the CV is missing for that job, and what the candidate should do to improve their chances of being accepted.
+CVanner compares a CV with a job offer. The goal is to show how well the two match, what the CV is missing for that job, and what the candidate should do to improve their chances of being accepted.
 
-> **Status:** early development. The repository holds the starter React app and an empty backend folder. Nothing described under "How it will work" is built yet.
+> **Status:** early development. The backend can read a PDF CV, save candidates and jobs, and score how well their skills match. The frontend is still the starter React app and isn't connected to the backend.
 
-## How it will work
+## How it works
 
-1. **Input.** The candidate provides a CV and the job offer they want to apply for.
-2. **Extraction.** The service pulls the text out of the CV.
-3. **Parsing.** That text is sorted into structured data, such as skills, experience and education.
-4. **Matching.** The parsed CV is compared with what the job offer asks for.
-5. **Result.** The candidate sees how closely they match, which requirements they don't meet, and what to work on for each one.
+1. **Input.** The API takes a CV as a PDF, and a job with a title, a description and a list of required skills.
+2. **Extraction.** The backend pulls the text out of the PDF.
+3. **Parsing.** It finds the email, phone number, GitHub and LinkedIn links, and any skills from a fixed list of 26, such as Java, Docker and React.
+4. **Matching.** The score is the percentage of the job's required skills that the candidate has.
+5. **Ranking.** Candidates who have been scored for a job can be listed from best match to worst.
+
+Not built yet:
+
+- Listing which required skills are missing (the API returns only the counts)
+- Advice on what to improve
+- Reading experience and education from the CV
+- Picking out required skills from a job description
+- The user interface
 
 ## Tech stack
 
-- **Frontend:** React 19, JavaScript, Vite 8
-- **Linting:** Oxlint
-- **Backend:** not chosen yet
+- **Frontend:** React 19, JavaScript, Vite 8, Oxlint
+- **Backend:** Java 21, Spring Boot 4.1, Spring Data JPA, Maven
+- **Database:** MySQL
+- **PDF reading:** Apache PDFBox 3
 
 ## Run locally
+
+The commands below are for PowerShell. Start each block from the repository root.
+
+### Backend
+
+Requires JDK 21 and a running MySQL server. Maven doesn't need installing, because the included wrapper downloads it.
+
+1. Create the database in MySQL:
+
+   ```sql
+   CREATE DATABASE resume_ats;
+   ```
+
+2. Set your own MySQL login for this terminal. These values override the ones in `application.properties`:
+
+   ```powershell
+   $env:SPRING_DATASOURCE_USERNAME = "your-mysql-user"
+   $env:SPRING_DATASOURCE_PASSWORD = "your-mysql-password"
+   ```
+
+3. Start the server from the same terminal:
+
+   ```powershell
+   cd backend
+   .\mvnw.cmd spring-boot:run
+   ```
+
+The API runs at http://localhost:8081. Tables are created on first start.
+
+To run the tests, use `.\mvnw.cmd test` from `backend/`. They need the database too.
+
+### Frontend
 
 Requires Node.js 20.19 or later in the 20.x line, or 22.12 or later.
 
@@ -39,13 +80,63 @@ Run these from `frontend/`:
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run Oxlint |
 
+## API
+
+### Resumes
+
+Send the PDF as form data in a field called `file`.
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/api/resumes` | Return the text of the PDF |
+| POST | `/api/resumes/extract-contact-info` | Return the contact details found |
+| POST | `/api/resumes/analyze-and-save` | Extract contact details and skills, then save the candidate. Also needs a `name` field |
+
+### Candidates
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/api/candidates` | Create a candidate from JSON: `name`, `email`, `skillNames`, and optional `phone`, `githubUrl`, `linkedinUrl` |
+| GET | `/api/candidates/page` | List all candidates, in pages |
+| GET | `/api/candidates/search?name=` | Search by name |
+| GET | `/api/candidates/search/skill?skillName=` | Search by skill |
+| GET | `/api/candidates/search/by-job?jobId=&minScore=` | Find candidates scored at or above `minScore` for a job |
+| GET | `/api/candidates/search/by-job/page?jobId=&minScore=` | The same search, in pages |
+
+### Jobs
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/api/jobs` | Create a job from JSON: `title`, `description`, `requiredSkillNames` |
+| GET | `/api/jobs/page?title=` | Search jobs by title, in pages |
+
+### Matches
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/api/matches/candidates/{candidateId}/jobs/{jobId}` | Calculate and save a match score |
+| GET | `/api/matches/jobs/{jobId}/ranking` | Rank the candidates already scored for a job |
+
+Paths ending in `/page` also accept `page` (starts at 0), `size` (up to 100), `sortBy` and `direction` (`ASC` or `DESC`).
+
 ## Project structure
 
 ```text
-backend/          Empty for now
+backend/
+  pom.xml             Dependencies and build settings
+  mvnw, mvnw.cmd      Maven wrapper
+  src/main/java/com/example/resumeats/
+    controller/       API endpoints
+    service/          PDF reading, parsing and match scoring
+    repository/       Database queries
+    Entity/           Database tables
+    dto/              Request and response shapes
+    exception/        Error handling
+  src/main/resources/ Configuration
+  src/test/           Tests
 frontend/
-  public/         Static files served as they are
-  src/            React app
-  index.html      Page shell
-  vite.config.js  Vite configuration
+  public/             Static files served as they are
+  src/                React app
+  index.html          Page shell
+  vite.config.js      Vite configuration
 ```
