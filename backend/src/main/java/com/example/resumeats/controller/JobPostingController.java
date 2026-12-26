@@ -16,7 +16,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.resumeats.Entity.JobPosting;
+import com.example.resumeats.dto.JobLinkRequest;
+import com.example.resumeats.dto.JobLinkResponse;
 import com.example.resumeats.dto.JobPostingRequest;
+import com.example.resumeats.service.JobLinkService;
 import com.example.resumeats.service.JobPostingService;
 
 @RestController
@@ -24,9 +27,11 @@ import com.example.resumeats.service.JobPostingService;
 public class JobPostingController {
 
 	private final JobPostingService jobPostingService;
+	private final JobLinkService jobLinkService;
 
-	public JobPostingController(JobPostingService jobPostingService) {
+	public JobPostingController(JobPostingService jobPostingService, JobLinkService jobLinkService) {
 		this.jobPostingService = jobPostingService;
+		this.jobLinkService = jobLinkService;
 	}
 	
 	@PostMapping()
@@ -40,6 +45,12 @@ public class JobPostingController {
 		
 		return ResponseEntity.status(HttpStatus.CREATED).body(savedJob);
 	}
+	// Returns the text of a job offer page. Nothing is saved.
+	@PostMapping("/read-link")
+	public ResponseEntity<JobLinkResponse> readLink(@RequestBody JobLinkRequest request) {
+		return ResponseEntity.ok(new JobLinkResponse(jobLinkService.readOffer(request.url())));
+	}
+
 	@GetMapping("/page")
 	public ResponseEntity<Page<JobPosting>> searchJob(@RequestParam String title,
 			@RequestParam(defaultValue = "0") int page,

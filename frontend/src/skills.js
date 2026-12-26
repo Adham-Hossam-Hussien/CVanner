@@ -29,6 +29,14 @@ const pattern = (names) =>
     .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
     .join('|')})(?![a-z0-9])`
 
+// The address, when the text is only a link to a job offer
+export function linkIn(text) {
+  const link = text.trim()
+  if (!/^(https?:\/\/|www\.)\S+$/i.test(link)) return null
+  const address = /^www\./i.test(link) ? `https://${link}` : link
+  return URL.canParse(address) ? address : null
+}
+
 // Known skills named in a text
 export const findSkills = (text) =>
   KNOWN_SKILLS.filter((name) => new RegExp(pattern([name]), 'i').test(text))

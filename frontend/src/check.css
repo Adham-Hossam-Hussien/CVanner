@@ -164,8 +164,21 @@ textarea[aria-invalid='true'] {
 
 /* Skills found in the pasted offer */
 
-.found-skills p {
+.found-skills p:not(.hint) {
   font-weight: 600;
+}
+
+.found-skills .hint {
+  margin-top: 0.25rem;
+}
+
+.found-skills .hint a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.found-skills > .secondary {
+  margin-top: 0.75rem;
 }
 
 .found-skills ul {
@@ -185,7 +198,7 @@ textarea[aria-invalid='true'] {
   border-radius: var(--radius);
 }
 
-.found-skills button {
+.found-skills li button {
   display: grid;
   place-items: center;
   width: 2.5rem;
@@ -407,7 +420,7 @@ fieldset:disabled :is(input, textarea, button, .file) {
     border-color: var(--accent);
   }
 
-  .found-skills button:hover {
+  .found-skills li button:hover {
     color: var(--ink);
   }
 }

@@ -5,6 +5,11 @@ const MESSAGES = {
   'Resume text cannot be empty':
     "We couldn't find any text in this PDF. It may be a scan. Export your CV as a PDF from the program you wrote it in, then try again.",
   'PDF file is empty': 'This PDF is empty. Choose another file.',
+  'Job link is not valid': "This link can't be opened. Check it, or paste the text of the offer instead.",
+  'Job link could not be opened':
+    "This site didn't let CVanner open the page. Copy the text of the offer and paste it here instead.",
+  'No job offer found at this link':
+    "CVanner couldn't find an offer on this page. It may need a login. Copy the text of the offer and paste it here instead.",
 }
 
 async function post(path, options, failure) {
@@ -22,6 +27,15 @@ async function post(path, options, failure) {
     throw new Error('This PDF is too large. Choose one under 1 MB.')
   }
   throw new Error(MESSAGES[body?.error] ?? failure)
+}
+
+export async function readJobLink(url) {
+  const offer = await post(
+    '/api/jobs/read-link',
+    { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) },
+    "CVanner couldn't open this link. Copy the text of the offer and paste it here instead.",
+  )
+  return offer.text
 }
 
 export async function checkMatch({ name, file, title, skills }) {

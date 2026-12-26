@@ -2,7 +2,7 @@
 
 CVanner compares a CV with a job offer. The goal is to show how well the two match, what the CV is missing for that job, and what the candidate should do to improve their chances of being accepted.
 
-> **Status:** early development. The backend can read a PDF CV, save candidates and jobs, and score how well their skills match. The site has a landing page and a page where a job seeker uploads a CV, pastes a whole job offer and sees the match.
+> **Status:** early development. The backend can read a PDF CV, save candidates and jobs, and score how well their skills match. The site has a landing page and a page where a job seeker uploads a CV, pastes a whole job offer or a link to it, and sees the match.
 
 ## How it works
 
@@ -26,6 +26,7 @@ Not built yet:
 - **Backend:** Java 21, Spring Boot 4.1, Spring Data JPA, Maven
 - **Database:** MySQL
 - **PDF reading:** Apache PDFBox 3
+- **Job links:** Apache HttpClient 5 and jsoup
 
 ## Run locally
 
@@ -110,7 +111,10 @@ Send the PDF as form data in a field called `file`.
 | Method | Path | What it does |
 | --- | --- | --- |
 | POST | `/api/jobs` | Create a job from JSON: `title`, `description`, `requiredSkillNames` |
+| POST | `/api/jobs/read-link` | Return the text of the job offer at a link, from JSON: `url`. Nothing is saved |
 | GET | `/api/jobs/page?title=` | Search jobs by title, in pages |
+
+`read-link` opens only public `http` and `https` addresses on their normal ports. Addresses on this machine or a private network are refused, also after a redirect. It can't read pages that need a login or build the offer with JavaScript. Before putting the site online, limit how often one visitor can call it.
 
 ### Matches
 
@@ -129,7 +133,7 @@ backend/
   mvnw, mvnw.cmd      Maven wrapper
   src/main/java/com/example/resumeats/
     controller/       API endpoints
-    service/          PDF reading, parsing and match scoring
+    service/          PDF and job link reading, parsing and match scoring
     repository/       Database queries
     Entity/           Database tables
     dto/              Request and response shapes
