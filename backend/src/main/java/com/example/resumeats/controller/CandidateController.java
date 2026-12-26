@@ -96,7 +96,7 @@ public class CandidateController {
 	        @RequestParam double minScore,
 	        @RequestParam(defaultValue = "0") int page,
 	        @RequestParam(defaultValue = "10") int size,
-	        @RequestParam(defaultValue = "name") String sortBy,
+	        @RequestParam(defaultValue = "candidate.name") String sortBy,
 	        @RequestParam(defaultValue = "ASC") String direction) {
 
 		if (!List.of("candidate.id", "candidate.name", "candidate.email").contains(sortBy)) {
