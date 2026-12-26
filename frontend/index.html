@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preload" href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#33418c" />
+    <link rel="preload" href="/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#fdfefd" />
     <title>CVanner: see what your CV is missing for a job</title>
     <meta
       name="description"
@@ -16,25 +16,28 @@
     <script type="module" src="/src/offer.js"></script>
   </head>
   <body class="on-paper">
-    <header class="navbar on-brand">
+    <header class="navbar on-paper">
       <div class="wrap">
         <a class="wordmark" href="/" aria-label="CVanner home"><mark>CV</mark>anner</a>
         <a class="nav-action" href="#steps">How it works</a>
+        <a class="nav-action nav-questions" href="#questions">Questions</a>
+        <a class="primary" href="/check.html">Check my CV</a>
       </div>
     </header>
-    <div class="hero on-brand">
-      <main class="wrap hero-grid">
+
+    <main>
+      <div class="hero wrap">
         <div class="pitch">
-          <h1 class="display">Put your CV under the light</h1>
+          <h1 class="display">See which skills your CV is missing for the job</h1>
           <p>
-            Upload it, paste a job offer, and see which of its skills show up in your CV and
-            which ones don't.
+            Upload your CV and paste the job offer. CVanner looks for each skill the offer
+            names and shows you which ones your CV leaves out.
           </p>
           <a class="primary big" href="/check.html">Check my CV</a>
           <p class="hint">No account needed. PDF files up to 1 MB.</p>
         </div>
 
-        <figure class="demo">
+        <figure class="stage on-brand">
           <div class="bed" id="bed">
             <div class="sheet lit on-paper" id="lit">
               <p class="cv-name display">Sam Taylor</p>
@@ -52,70 +55,57 @@
               <p>Computer science degree, final year</p>
             </div>
           </div>
+          <div class="verdict">
+            <p class="score"><strong><span id="score">75</span>%</strong> match</p>
+            <div class="meter" aria-hidden="true">
+              <span data-skill="Java"></span><span data-skill="React"></span><span data-skill="Git"></span><span data-skill="Docker"></span>
+            </div>
+            <h2>The job asks for</h2>
+            <ul class="rows" id="offer">
+              <li data-skill="Java"><span>Java</span><span class="skill-state match"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" /></svg>In your CV</span></li>
+              <li data-skill="React"><span>React</span><span class="skill-state match"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" /></svg>In your CV</span></li>
+              <li data-skill="Git"><span>Git</span><span class="skill-state match"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" /></svg>In your CV</span></li>
+              <li data-skill="Docker"><span>Docker</span><span class="skill-state missing"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /></svg>Missing</span></li>
+            </ul>
+          </div>
           <figcaption>
             <span>A made-up CV and job.</span>
             <button type="button" id="again" hidden>Scan it again</button>
           </figcaption>
         </figure>
+      </div>
 
-        <div class="offer">
-          <h2>The job asks for</h2>
-          <ul id="offer">
-            <li data-skill="Java">
-              <span>Java</span>
-              <span class="skill-state match"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" /></svg>In your CV</span>
-            </li>
-            <li data-skill="React">
-              <span>React</span>
-              <span class="skill-state match"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" /></svg>In your CV</span>
-            </li>
-            <li data-skill="Git">
-              <span>Git</span>
-              <span class="skill-state match"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" /></svg>In your CV</span>
-            </li>
-            <li data-skill="Docker">
-              <span>Docker</span>
-              <span class="skill-state missing"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /></svg>Missing</span>
-            </li>
-          </ul>
-        </div>
-      </main>
-    </div>
-
-    <section class="steps on-paper" aria-labelledby="steps">
-      <div class="wrap">
+      <section class="steps wrap" aria-labelledby="steps">
         <h2 class="display" id="steps">Checking a CV takes one form</h2>
         <ol>
-          <li>
+          <li class="on-tint">
             <h3>Add your CV</h3>
             <p>Choose the PDF you plan to send.</p>
-            <div class="piece" aria-hidden="true">
-              <div class="pdf">
-                <span class="pdf-lines"></span>
-                <strong>sam-taylor-cv.pdf</strong>
-                <span class="hint">84 KB</span>
-              </div>
+            <div class="piece pdf on-paper" aria-hidden="true">
+              <span class="pdf-lines"></span>
+              <strong>sam-taylor-cv.pdf</strong>
+              <span class="hint">84 KB</span>
             </div>
           </li>
-          <li>
+          <li class="on-tint">
             <h3>Paste the job offer</h3>
             <p>Copy the whole text. CVanner picks out the skills for you.</p>
-            <div class="piece" aria-hidden="true">
-              <div class="typed">
-                <p>Junior web developer</p>
-                <p>
-                  You'll build pages in <span class="mark">React</span> and connect them to our
-                  <span class="mark">Java</span> services. We keep our code in
-                  <span class="mark">Git</span> and run it in <span class="mark">Docker</span>.
-                </p>
-                <p>You like working in a small team.</p>
-              </div>
+            <div class="piece typed on-paper" aria-hidden="true">
+              <p>Junior web developer</p>
+              <p>
+                You'll build pages in <span class="mark">React</span> and connect them to our
+                <span class="mark">Java</span> services. We keep our code in
+                <span class="mark">Git</span> and run it in <span class="mark">Docker</span>.
+              </p>
+              <p>You like working in a small team.</p>
             </div>
           </li>
-          <li>
-            <h3>Read the result</h3>
-            <p>You get a score, and every skill CVanner found in the offer gets a label.</p>
-            <div class="piece" aria-hidden="true">
+          <li class="on-tint">
+            <div>
+              <h3>Read the result</h3>
+              <p>You get a score, and every skill CVanner found in the offer gets a label.</p>
+            </div>
+            <div class="piece outcome on-paper" aria-hidden="true">
               <p class="score"><strong>75%</strong> match</p>
               <ul class="rows">
                 <li><span class="mark match">Java</span><span class="skill-state match"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" /></svg>In your CV</span></li>
@@ -126,21 +116,51 @@
             </div>
           </li>
         </ol>
-      </div>
-    </section>
+      </section>
 
-    <section class="gap on-brand" aria-labelledby="gap">
-      <div class="wrap">
+      <section class="paste on-tint" aria-labelledby="paste">
+        <div class="wrap">
+          <h2 class="display" id="paste">Try it with a job offer</h2>
+          <div class="tool on-paper">
+        <div class="paste-text">
+          <label for="offer-text">Paste a job offer here. The text stays in your browser.</label>
+          <textarea id="offer-text" rows="9" spellcheck="false">
+Junior web developer
+
+You'll build pages in React and TypeScript, and connect them to our Java services through a REST API. We keep our code in Git, run it in Docker and store data in PostgreSQL.
+
+Experience with Figma is a plus.</textarea>
+          <div class="paste-actions">
+            <a class="primary" id="offer-next" href="/check.html">Check my CV</a>
+            <button class="secondary" type="button" id="offer-clear">Clear the text</button>
+          </div>
+        </div>
+        <div class="paste-skills">
+          <p id="offer-count" role="status">Skills CVanner can check</p>
+          <div id="known-skills">
+          <!-- skills -->
+          </div>
+          <p class="hint">
+            CVanner knows these %SKILL_COUNT% skills today. Anything else in the offer isn't counted.
+          </p>
+        </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="gap wrap" aria-labelledby="gap">
         <div class="gap-text">
           <h2 class="display" id="gap">Missing can mean you never wrote it down</h2>
-          <p>
-            Sam uses Docker but never put it in the CV, so the first check marks it missing.
-            One added line, and the second check finds it.
-          </p>
-          <p>Add a skill only if you have it. An interviewer may ask about it.</p>
+          <div>
+            <p>
+              Sam uses Docker but never put it in the CV, so the first check marks it missing.
+              One added line, and the second check finds it.
+            </p>
+            <p>Add a skill only if you have it. An interviewer may ask about it.</p>
+          </div>
         </div>
         <div class="checks">
-          <article class="on-paper">
+          <article class="on-tint">
             <h3>First check</h3>
             <p class="score"><strong>75%</strong> match</p>
             <p class="cv-line"><span class="mark match">Git</span> for every project, with short, readable commits.</p>
@@ -148,7 +168,7 @@
               <li><span class="mark missing">Docker</span><span class="skill-state missing"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /></svg>Missing</span></li>
             </ul>
           </article>
-          <article class="on-paper">
+          <article class="on-brand">
             <h3>After one added line</h3>
             <p class="score"><strong>100%</strong> match</p>
             <p class="cv-line">
@@ -174,74 +194,50 @@
             <dd>CVanner knows %SKILL_COUNT% skills. Others in the offer, such as Figma, don't affect your score.</dd>
           </div>
         </dl>
-      </div>
-    </section>
+      </section>
 
-    <section class="paste on-tint" aria-labelledby="paste">
-      <div class="wrap">
-        <div class="paste-text">
-          <h2 class="display" id="paste">Which skills does the job offer name?</h2>
-          <label for="offer-text">Paste a job offer here. The text stays in your browser.</label>
-          <textarea id="offer-text" rows="9" spellcheck="false">
-Junior web developer
-
-You'll build pages in React and TypeScript, and connect them to our Java services through a REST API. We keep our code in Git, run it in Docker and store data in PostgreSQL.
-
-Experience with Figma is a plus.</textarea>
-          <div class="paste-actions">
-            <a class="primary" id="offer-next" href="/check.html">Check my CV</a>
-            <button class="secondary" type="button" id="offer-clear">Clear the text</button>
-          </div>
+      <section class="ask wrap" aria-labelledby="questions">
+        <h2 class="display" id="questions">Before you upload</h2>
+        <div class="questions">
+          <details open>
+            <summary><h3>What happens to my CV?</h3><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg></summary>
+            <p>
+              CVanner reads the text and saves it in its database, along with your name, your contact details, the file name, and the first line and skills of the job offer. The PDF itself isn't kept. You can't delete a saved check from the site yet.
+            </p>
+          </details>
+          <details>
+            <summary><h3>Why is a skill missing when it's in my CV?</h3><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg></summary>
+            <p>
+              The name has to match. CVanner finds &ldquo;Node.js&rdquo; but not &ldquo;NodeJS&rdquo;, and &ldquo;PostgreSQL&rdquo; but not &ldquo;Postgres&rdquo;. Capital letters don't matter.
+            </p>
+          </details>
+          <details>
+            <summary><h3>Can I upload a scanned CV?</h3><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg></summary>
+            <p>
+              No. A scan is a picture, so there's no text to read. Export the PDF from the program you wrote your CV in.
+            </p>
+          </details>
+          <details>
+            <summary><h3>Does a high score mean I'll get an interview?</h3><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg></summary>
+            <p>
+              No. The score only counts skills. It doesn't look at your experience or education, and employers don't see it.
+            </p>
+          </details>
         </div>
-        <div class="paste-skills">
-          <p id="offer-count" role="status">Skills CVanner can check</p>
-          <div id="known-skills">
-          <!-- skills -->
-          </div>
-          <p class="hint">
-            CVanner knows these %SKILL_COUNT% skills today. Anything else in the offer isn't counted.
-          </p>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="wrap ask" aria-labelledby="questions">
-      <h2 class="display" id="questions">Before you upload</h2>
-      <div class="questions">
-        <div><h3>What happens to my CV?</h3>
-        <p>
-          CVanner reads the text and saves it in its database, along with your name, your
-          contact details, the file name, and the first line and skills of the job offer. The PDF itself isn't kept. You can't
-          delete a saved check from the site yet.
-        </p></div>
-        <div><h3>Why is a skill missing when it's in my CV?</h3>
-        <p>
-          The name has to match. CVanner finds &ldquo;Node.js&rdquo; but not
-          &ldquo;NodeJS&rdquo;, and &ldquo;PostgreSQL&rdquo; but not &ldquo;Postgres&rdquo;.
-          Capital letters don't matter.
-        </p></div>
-        <div><h3>Can I upload a scanned CV?</h3>
-        <p>
-          No. A scan is a picture, so there's no text to read. Export the PDF from the program
-          you wrote your CV in.
-        </p></div>
-        <div><h3>Does a high score mean I'll get an interview?</h3>
-        <p>
-          No. The score only counts skills. It doesn't look at your experience or education,
-          and employers don't see it.
-        </p></div>
-      </div>
-    </section>
-
-    <footer class="close on-brand">
-      <div class="light"></div>
-      <div class="wrap">
-        <div>
-          <h2 class="display">Got a job offer open?</h2>
+      <section class="wrap" aria-labelledby="close">
+        <div class="close on-brand">
+          <h2 class="display" id="close">Got a job offer open?</h2>
           <p>Have your CV ready as a PDF. You don't need an account.</p>
+          <a class="primary big" href="/check.html">Check my CV</a>
         </div>
-        <a class="primary big" href="/check.html">Check my CV</a>
-      </div>
+      </section>
+    </main>
+
+    <footer class="foot wrap">
+      <a class="wordmark" href="/" aria-label="CVanner home"><mark>CV</mark>anner</a>
+      <p class="hint">CVanner compares the skills in your CV with the ones a job offer names.</p>
     </footer>
   </body>
 </html>

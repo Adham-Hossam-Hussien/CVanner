@@ -139,7 +139,7 @@ export default function App() {
 
   return (
     <>
-      <header className="navbar on-brand">
+      <header className="navbar on-paper">
         <div className="wrap">
           <a className="wordmark" href="/" aria-label="CVanner home">
             <mark>CV</mark>anner
