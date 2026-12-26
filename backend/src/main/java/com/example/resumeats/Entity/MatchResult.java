@@ -40,6 +40,17 @@ public class MatchResult {
 	    @Column(nullable = false)
 	    private int requiredSkillsCount;
 
+	    @Column(name = "delete_code_hash", length = 64)
+	    private String deleteCodeHash;
+	    
+		public String getDeleteCodeHash() {
+			return deleteCodeHash;
+		}
+
+		public void setDeleteCodeHash(String deleteCodeHash) {
+			this.deleteCodeHash = deleteCodeHash;
+		}
+
 		public Long getId() {
 			return id;
 		}

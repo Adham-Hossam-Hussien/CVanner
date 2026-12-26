@@ -26,4 +26,8 @@ public interface MatchResultRepository extends JpaRepository<MatchResult, Long>{
     
     Page<MatchResult> findByJobPosting_IdAndMatchScoreGreaterThanEqual( Long jobId,
             double minScore, Pageable pageable);
+
+    long countByCandidate_Id(Long candidateId);
+
+    long countByJobPosting_Id(Long jobId);
 }

@@ -11,8 +11,18 @@ public class MatchResultResponse {
 
     private int matchedSkillsCount;
     private int requiredSkillsCount;
+    
+    private String deleteCode;
 
-    public Long getId() {
+    public String getDeleteCode() {
+		return deleteCode;
+	}
+
+	public void setDeleteCode(String deleteCode) {
+		this.deleteCode = deleteCode;
+	}
+
+	public Long getId() {
         return id;
     }
 
