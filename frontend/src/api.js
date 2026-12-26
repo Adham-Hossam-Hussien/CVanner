@@ -8,6 +8,8 @@ const MESSAGES = {
   'Job link is not valid': "This link can't be opened. Check it, or paste the text of the offer instead.",
   'Job link could not be opened':
     "This site didn't let CVanner open the page. Copy the text of the offer and paste it here instead.",
+  'Too many job links opened':
+    'You opened a lot of links in a short time. Wait a minute, or copy the text of the offer and paste it here.',
   'No job offer found at this link':
     "CVanner couldn't find an offer on this page. It may need a login. Copy the text of the offer and paste it here instead.",
 }

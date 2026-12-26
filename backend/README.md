@@ -114,7 +114,9 @@ Send the PDF as form data in a field called `file`.
 | POST | `/api/jobs/read-link` | Return the text of the job offer at a link, from JSON: `url`. Nothing is saved |
 | GET | `/api/jobs/page?title=` | Search jobs by title, in pages |
 
-`read-link` opens only public `http` and `https` addresses on their normal ports. Addresses on this machine or a private network are refused, also after a redirect. It can't read pages that need a login or build the offer with JavaScript. Before putting the site online, limit how often one visitor can call it.
+`read-link` opens only public `http` and `https` addresses on their normal ports. Addresses on this machine or a private network are refused, also after a redirect. It can't read pages that need a login or build the offer with JavaScript.
+
+One visitor can open 10 links per minute, and gets a `429` with a `Retry-After` header after that. Change the number with `job-link.max-per-minute` in `application.properties`. Visitors are told apart by IP address, and the counts are kept in memory by each server. If the site runs behind a proxy, set `server.forward-headers-strategy=native` so the backend sees the visitor's address instead of the proxy's. Without it, all visitors share one limit.
 
 ### Matches
 

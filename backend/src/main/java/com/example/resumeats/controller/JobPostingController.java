@@ -19,8 +19,11 @@ import com.example.resumeats.Entity.JobPosting;
 import com.example.resumeats.dto.JobLinkRequest;
 import com.example.resumeats.dto.JobLinkResponse;
 import com.example.resumeats.dto.JobPostingRequest;
+import com.example.resumeats.service.JobLinkRateLimiter;
 import com.example.resumeats.service.JobLinkService;
 import com.example.resumeats.service.JobPostingService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/jobs")
@@ -28,10 +31,13 @@ public class JobPostingController {
 
 	private final JobPostingService jobPostingService;
 	private final JobLinkService jobLinkService;
+	private final JobLinkRateLimiter jobLinkRateLimiter;
 
-	public JobPostingController(JobPostingService jobPostingService, JobLinkService jobLinkService) {
+	public JobPostingController(JobPostingService jobPostingService, JobLinkService jobLinkService,
+			JobLinkRateLimiter jobLinkRateLimiter) {
 		this.jobPostingService = jobPostingService;
 		this.jobLinkService = jobLinkService;
+		this.jobLinkRateLimiter = jobLinkRateLimiter;
 	}
 	
 	@PostMapping()
@@ -47,7 +53,8 @@ public class JobPostingController {
 	}
 	// Returns the text of a job offer page. Nothing is saved.
 	@PostMapping("/read-link")
-	public ResponseEntity<JobLinkResponse> readLink(@RequestBody JobLinkRequest request) {
+	public ResponseEntity<JobLinkResponse> readLink(@RequestBody JobLinkRequest request, HttpServletRequest visitor) {
+		jobLinkRateLimiter.count(visitor.getRemoteAddr());
 		return ResponseEntity.ok(new JobLinkResponse(jobLinkService.readOffer(request.url())));
 	}
 
