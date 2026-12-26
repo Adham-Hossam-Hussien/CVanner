@@ -1,0 +1,145 @@
+# CVanner
+
+CVanner compares a CV with a job offer. The goal is to show how well the two match, what the CV is missing for that job, and what the candidate should do to improve their chances of being accepted.
+
+> **Status:** early development. The backend can read a PDF CV, save candidates and jobs, and score how well their skills match. The site has a landing page and a page where a job seeker uploads a CV, pastes a whole job offer and sees the match.
+
+## How it works
+
+1. **Input.** The API takes a CV as a PDF, and a job with a title, a description and a list of required skills.
+2. **Extraction.** The backend pulls the text out of the PDF.
+3. **Parsing.** It finds the email, phone number, GitHub and LinkedIn links, and any skills from a fixed list of 26, such as Java, Docker and React.
+4. **Matching.** The score is the percentage of the job's required skills that the candidate has.
+5. **Ranking.** Candidates who have been scored for a job can be listed from best match to worst.
+
+Not built yet:
+
+- Returning the missing skills from the API (the screen works them out itself)
+- Advice on what to improve
+- Reading experience and education from the CV
+- Checking skills outside the fixed list of 26
+- Picking out required skills from a job description in the API (the screen does it in the browser and sends only the skills)
+
+## Tech stack
+
+- **Frontend:** React 19, JavaScript, Vite 8, Oxlint
+- **Backend:** Java 21, Spring Boot 4.1, Spring Data JPA, Maven
+- **Database:** MySQL
+- **PDF reading:** Apache PDFBox 3
+
+## Run locally
+
+The commands below are for PowerShell. Start each block from the repository root.
+
+### Backend
+
+Requires JDK 21 and a running MySQL server. Maven doesn't need installing, because the included wrapper downloads it.
+
+1. Create the database in MySQL:
+
+   ```sql
+   CREATE DATABASE resume_ats;
+   ```
+
+2. Set your own MySQL login for this terminal. These values override the ones in `application.properties`:
+
+   ```powershell
+   $env:SPRING_DATASOURCE_USERNAME = "your-mysql-user"
+   $env:SPRING_DATASOURCE_PASSWORD = "your-mysql-password"
+   ```
+
+3. Start the server from the same terminal:
+
+   ```powershell
+   cd backend
+   .\mvnw.cmd spring-boot:run
+   ```
+
+The API runs at http://localhost:8081. Tables are created on first start.
+
+To run the tests, use `.\mvnw.cmd test` from `backend/`. They need the database too.
+
+### Frontend
+
+Requires Node.js 20.19 or later in the 20.x line, or 22.12 or later.
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The landing page is at `/` and the matching page is at `/check.html`.
+
+In development, requests to `/api` are forwarded to the backend at http://localhost:8081, so call paths like `/api/jobs/page?title=java` without a host. This applies only to `npm run dev`. A deployed site will need its own routing to the backend.
+
+Run these from `frontend/`:
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server with hot reload |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Run Oxlint |
+
+## API
+
+### Resumes
+
+Send the PDF as form data in a field called `file`.
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/api/resumes` | Return the text of the PDF |
+| POST | `/api/resumes/extract-contact-info` | Return the contact details found |
+| POST | `/api/resumes/analyze-and-save` | Extract contact details and skills, then save the candidate. Also needs a `name` field |
+
+### Candidates
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/api/candidates` | Create a candidate from JSON: `name`, `email`, `skillNames`, and optional `phone`, `githubUrl`, `linkedinUrl` |
+| GET | `/api/candidates/page` | List all candidates, in pages |
+| GET | `/api/candidates/search?name=` | Search by name |
+| GET | `/api/candidates/search/skill?skillName=` | Search by skill |
+| GET | `/api/candidates/search/by-job?jobId=&minScore=` | Find candidates scored at or above `minScore` for a job |
+| GET | `/api/candidates/search/by-job/page?jobId=&minScore=` | The same search, in pages |
+
+### Jobs
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/api/jobs` | Create a job from JSON: `title`, `description`, `requiredSkillNames` |
+| GET | `/api/jobs/page?title=` | Search jobs by title, in pages |
+
+### Matches
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/api/matches/candidates/{candidateId}/jobs/{jobId}` | Calculate and save a match score |
+| GET | `/api/matches/jobs/{jobId}/ranking` | Rank the candidates already scored for a job |
+
+Paths ending in `/page` also accept `page` (starts at 0), `size` (up to 100), `sortBy` and `direction` (`ASC` or `DESC`).
+
+## Project structure
+
+```text
+backend/
+  pom.xml             Dependencies and build settings
+  mvnw, mvnw.cmd      Maven wrapper
+  src/main/java/com/example/resumeats/
+    controller/       API endpoints
+    service/          PDF reading, parsing and match scoring
+    repository/       Database queries
+    Entity/           Database tables
+    dto/              Request and response shapes
+    exception/        Error handling
+  src/main/resources/ Configuration
+  src/test/           Tests
+frontend/
+  public/             Static files served as they are
+  src/                React app and styles
+  index.html          Landing page (static, no React)
+  check.html          Shell for the matching page
+  vite.config.js      Vite configuration
+```

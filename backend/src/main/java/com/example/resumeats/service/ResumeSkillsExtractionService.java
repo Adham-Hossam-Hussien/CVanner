@@ -11,7 +11,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class ResumeSkillsExtractionService {
 
-	 private static final List<String> KNOWN_SKILLS = List.of(
+	 public static List<String> getKnownSkills() {
+		return KNOWN_SKILLS;
+	}
+
+	private static final List<String> KNOWN_SKILLS = List.of(
 	            "Java",
 	            "Spring Boot",
 	            "Spring Framework",
