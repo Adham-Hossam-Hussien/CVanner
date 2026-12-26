@@ -1,35 +1,38 @@
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/figtree/wght.css';
 
 :root {
-  --night: #1c2347;
-  --night-soft: #515a85;
-  --paper: #fcfcff;
-  --tint: #e8ecf9;
-  --line: #d2d8ec;
-  --field: #737ca6;
-  --error: #a83232;
-  --action: #3f4fa3;
-  --action-deep: #323f88;
-  --busy: #b4bee6;
+  --night: #10231c;
+  --night-soft: #4a5f55;
+  --paper: #fdfefd;
+  --tint: #e9f4ed;
+  --line: #d2e1d8;
+  --field: #6b8478;
+  --error: #ab3322;
+  --action: #0f6b4f;
+  --action-deep: #0a523c;
+  --busy: #a9cfbf;
   --mark: #ffe08a;
-  --brand: #3f4fa3;
-  --brand-deep: #33418c;
-  --brand-ink: #f7f8ff;
-  --brand-soft: #d5dbf5;
-  --brand-line: #6472bd;
-  --brand-action: #fcfcff;
-  --dim: #aab4e4;
-  --light: #fff3c9;
-  --match-fill: #bfe6cb;
-  --missing-fill: #f8d3d0;
-  --radius: 4px;
+  --brand: #0e5a43;
+  --brand-deep: #0a4231;
+  --brand-ink: #f4fbf7;
+  --brand-soft: #c6e4d6;
+  --brand-line: #37795f;
+  --brand-action: #fdfefd;
+  --dim: #8fc0ab;
+  --light: #ffe9a3;
+  --match-fill: #bfeacd;
+  --missing-fill: #ffdbd1;
+  --radius: 10px;
+  --radius-large: 20px;
+  --lift: 0 1px 2px rgb(10 66 49 / 0.08), 0 18px 40px -16px rgb(10 66 49 / 0.28);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: 6rem;
   scrollbar-gutter: stable;
   color-scheme: light;
-  font-family: 'Archivo Variable', system-ui, sans-serif;
-  line-height: 1.5;
+  accent-color: var(--action);
+  font-family: 'Figtree Variable', system-ui, sans-serif;
+  line-height: 1.55;
 }
 
 /* Colour roles. Every region is one of these three. */
@@ -40,7 +43,7 @@
   --accent: var(--action);
   --accent-hover: var(--action-deep);
   --on-accent: var(--paper);
-  --match: #1f6b45;
+  --match: #0f6b4f;
   --missing: var(--error);
 
   color: var(--ink);
@@ -62,8 +65,8 @@
   --accent: var(--brand-action);
   --accent-hover: var(--brand-soft);
   --on-accent: var(--brand);
-  --match: #a9e8c0;
-  --missing: #ffc9c4;
+  --match: #a8edc3;
+  --missing: #ffc6b8;
 
   color: var(--ink);
   background-color: var(--brand);
@@ -130,64 +133,56 @@ textarea {
   white-space: nowrap;
 }
 
-/* The logo sits in its own bar, apart from the page below */
 .navbar {
   position: sticky;
   z-index: 10;
   top: 0;
-  background-color: var(--brand-deep);
-  /* Covers the hairline that some zoom levels leave under the bar */
-  box-shadow: 0 1px var(--brand-deep);
+  border-bottom: 1px solid var(--line);
 }
 
 .navbar .wrap {
   display: flex;
-  gap: 1rem;
+  gap: 1.5rem;
   align-items: center;
-  justify-content: space-between;
-  min-height: 4.25rem;
+  min-height: 4.5rem;
 }
 
-/* Outlined, so the filled button on the page stays the main one */
+.navbar .wordmark {
+  margin-right: auto;
+}
+
 .nav-action {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  padding-inline: 1.125rem;
-  font-weight: 600;
+  font-weight: 550;
   color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
-  border: 1px solid var(--field);
-  border-radius: var(--radius);
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
 }
 
 .wordmark {
   color: inherit;
   text-decoration: none;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   line-height: 1.2;
-  letter-spacing: -0.02em;
-  font-weight: 720;
-  font-stretch: 110%;
+  letter-spacing: -0.03em;
+  font-weight: 700;
 }
 
 .wordmark mark {
-  padding: 0.06em 0.2em;
-  margin-right: 0.08em;
-  color: var(--night);
-  background: var(--mark);
+  padding: 0.12em 0.28em;
+  margin-right: 0.12em;
+  color: var(--paper);
+  background: var(--action);
+  border-radius: 0.3em;
 }
 
 .display {
   margin: 0;
-  font-weight: 720;
-  font-stretch: 110%;
-  line-height: 1;
-  letter-spacing: -0.025em;
+  font-weight: 680;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -208,7 +203,7 @@ textarea {
   display: inline-block;
   min-height: 2.75rem;
   padding: 0.5rem 1.25rem;
-  font-weight: 700;
+  font-weight: 650;
   border: 1px solid var(--accent);
   border-radius: var(--radius);
   text-decoration: none;
@@ -229,7 +224,7 @@ textarea {
 }
 
 .wrap {
-  max-width: 84rem;
+  max-width: 80rem;
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 3.5vw, 3.5rem);
 }
@@ -240,6 +235,7 @@ textarea {
   font-weight: 700;
   color: var(--night);
   background: var(--mark);
+  border-radius: 0.25em;
 }
 
 /* Result states: green is in the CV, red is missing */
@@ -267,6 +263,7 @@ textarea {
 .pdf-lines {
   width: 5.5rem;
   height: 7rem;
+  border-radius: 6px;
   margin-bottom: 0.75rem;
   background:
     linear-gradient(var(--action), var(--action)) 0.75rem 0.85rem / 2.5rem 0.5rem no-repeat,
@@ -291,8 +288,9 @@ textarea {
   }
 
   .nav-action:hover {
-    color: var(--on-accent);
-    background: var(--accent);
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
   }
 }
 

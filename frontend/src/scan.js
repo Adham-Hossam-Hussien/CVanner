@@ -3,6 +3,8 @@ const bed = document.getElementById('bed')
 const lit = document.getElementById('lit')
 const again = document.getElementById('again')
 const rows = [...document.querySelectorAll('#offer li')]
+const blocks = [...document.querySelectorAll('.stage .meter span')]
+const score = document.getElementById('score')
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const START = 3
@@ -14,12 +16,16 @@ function moveTo(next) {
   position = Math.max(0, Math.min(100, next))
   bed.style.setProperty('--y', position)
   const line = (position / 100) * lit.offsetHeight
-  for (const row of rows) {
+  let found = 0
+  for (const [index, row] of rows.entries()) {
     const word = lit.querySelector(`[data-skill="${row.dataset.skill}"]`)
     // A skill that isn't in the CV is only missing once the whole page is read
     const read = word ? word.offsetTop + word.offsetHeight <= line : position >= 100
     row.classList.toggle('waiting', !read)
+    blocks[index].classList.toggle('waiting', !read)
+    if (word && read) found += 1
   }
+  score.textContent = Math.round((found / rows.length) * 100)
 }
 
 function sweep(from) {

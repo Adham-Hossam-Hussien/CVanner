@@ -22,7 +22,9 @@ CVanner compares a CV with a job offer. It shows how well they match, which requ
 - The score is the percentage of the job's required skills found in the CV.
 - Each check saves the CV text, contact details and job in the database.
 - Not built: improvement advice, reading experience or education.
-- People paste the whole job offer. The browser finds the known skills in it and sends only those, plus the offer's first line as the job title.
+- People paste the whole job offer or a link to it. The backend opens a link and returns the offer's text, which people can edit before the check. It doesn't save the link or the text.
+- Some links can't be read: pages that need a login, block automated visits, or build the offer with JavaScript. People then paste the text.
+- The browser finds the known skills in the offer and sends only those, plus the offer's first line as the job title.
 
 ## Evidence on Hand
 

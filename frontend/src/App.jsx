@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { checkMatch } from './api.js'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { checkMatch, readJobLink } from './api.js'
 import FileField from './FileField.jsx'
 import Result from './Result.jsx'
-import { KNOWN_SKILLS, findSkills, includesSkill } from './skills.js'
+import { KNOWN_SKILLS, findSkills, includesSkill, linkIn } from './skills.js'
 
 const MAX_FILE_SIZE = 1024 * 1024
 
@@ -30,7 +30,7 @@ function validate({ name, file, offer, skills }) {
   if (cv) errors.cv = cv
   if (!name.trim()) errors.name = 'Enter your name.'
   if (!offer.trim()) {
-    errors.offer = 'Paste the job offer.'
+    errors.offer = 'Paste the job offer or a link to it.'
   } else if (findSkills(offer).length === 0) {
     errors.offer = `This offer doesn't name any of the ${KNOWN_SKILLS.length} skills CVanner knows, so there's nothing to check yet.`
   } else if (skills.length === 0) {
@@ -67,13 +67,18 @@ export default function App() {
   const [removed, setRemoved] = useState([])
   const [errors, setErrors] = useState({})
   const [checking, setChecking] = useState(false)
+  const [opening, setOpening] = useState(false)
+  const [openedLink, setOpenedLink] = useState(null)
   const [failure, setFailure] = useState(null)
   const [result, setResult] = useState(null)
   const failureRef = useRef(null)
   const offerRef = useRef(null)
   const focusNext = useRef(null)
+  // Only the newest link may fill the field. Editing the field drops a link that is still opening.
+  const openingNow = useRef(0)
 
-  const skills = findSkills(offer).filter((skill) => !includesSkill(removed, skill))
+  const link = linkIn(offer)
+  const skills = link ? [] : findSkills(offer).filter((skill) => !includesSkill(removed, skill))
 
   // Coming back from a result, start at the field that needs changing
   useEffect(() => {
@@ -85,6 +90,48 @@ export default function App() {
   useEffect(() => {
     if (failure) failureRef.current.focus()
   }, [failure])
+
+  function changeOffer(text) {
+    openingNow.current += 1
+    setOpening(false)
+    setOpenedLink(null)
+    setRemoved([])
+    setOffer(text)
+    edited('offer')
+  }
+
+  // Puts the text of the linked offer in the field, so it can be read and corrected.
+  // Returns the text, or null when there is none to use.
+  async function openLink(address) {
+    const turn = ++openingNow.current
+    edited('offer')
+    setOpening(true)
+    try {
+      const text = await readJobLink(address)
+      if (turn !== openingNow.current) return null
+      setRemoved([])
+      setOffer(text)
+      setOpenedLink(address)
+      return text
+    } catch (error) {
+      if (turn === openingNow.current) {
+        setErrors((current) => ({ ...current, offer: error.message }))
+        offerRef.current.focus()
+      }
+      return null
+    } finally {
+      if (turn === openingNow.current) setOpening(false)
+    }
+  }
+
+  // A link pasted on the landing page is opened as soon as this page shows
+  const openHandedOver = useEffectEvent(() => {
+    if (link) openLink(link)
+  })
+  useEffect(() => {
+    const start = setTimeout(openHandedOver)
+    return () => clearTimeout(start)
+  }, [])
 
   function edited(field) {
     setFailure(null)
@@ -99,7 +146,11 @@ export default function App() {
 
   async function submit(event) {
     event.preventDefault()
-    if (checking) return
+    if (checking || opening) return
+    if (link) {
+      openLink(link)
+      return
+    }
     const problems = validate({ name, file, offer, skills })
     setErrors(problems)
     setFailure(null)
@@ -130,16 +181,20 @@ export default function App() {
     focusNext.current = field
     // An edited PDF has to be chosen again: the browser can't send the old copy once it changes
     if (field === 'cv') setFile(null)
-    if (field === 'offer') {
-      setOffer('')
-      setRemoved([])
-    }
+    if (field === 'offer') changeOffer('')
     setResult(null)
+  }
+
+  let offerStatus = `CVanner picks out the ${KNOWN_SKILLS.length} skills it knows.`
+  if (opening) offerStatus = 'Opening the link…'
+  else if (link) offerStatus = "That's a link. CVanner has to open it to read the offer."
+  else if (skills.length > 0) {
+    offerStatus = `${skills.length} ${skills.length === 1 ? 'skill' : 'skills'} to check`
   }
 
   return (
     <>
-      <header className="navbar on-brand">
+      <header className="navbar on-paper">
         <div className="wrap">
           <a className="wordmark" href="/" aria-label="CVanner home">
             <mark>CV</mark>anner
@@ -187,21 +242,22 @@ export default function App() {
                   <legend>The job offer</legend>
                   <div className="field grow">
                     <label className="visually-hidden" htmlFor="offer">
-                      Job offer
+                      Job offer, or a link to it
                     </label>
                     <textarea
                       id="offer"
                       ref={offerRef}
                       rows={11}
-                      placeholder="Paste the whole job offer here"
+                      placeholder="Paste the whole job offer, or a link to it"
                       spellCheck={false}
                       value={offer}
                       aria-invalid={Boolean(errors.offer)}
                       aria-describedby={errors.offer ? 'offer-error offer-found' : 'offer-found'}
                       onChange={(event) => {
-                        edited('offer')
-                        setRemoved([])
-                        setOffer(event.target.value)
+                        const text = event.target.value
+                        changeOffer(text)
+                        const pasted = event.nativeEvent.inputType === 'insertFromPaste'
+                        if (pasted && linkIn(text)) openLink(linkIn(text))
                       }}
                     />
                     {errors.offer && (
@@ -212,10 +268,22 @@ export default function App() {
                   </div>
                   <div className="found-skills">
                     <p id="offer-found" role="status">
-                      {skills.length > 0
-                        ? `${skills.length} ${skills.length === 1 ? 'skill' : 'skills'} to check`
-                        : `CVanner picks out the ${KNOWN_SKILLS.length} skills it knows.`}
+                      {offerStatus}
                     </p>
+                    {openedLink && (
+                      <p className="hint">
+                        This is the text CVanner found at{' '}
+                        <a href={openedLink} target="_blank" rel="noreferrer">
+                          the link
+                        </a>
+                        . Remove anything that isn&apos;t part of the offer.
+                      </p>
+                    )}
+                    {link && !opening && (
+                      <button type="button" className="secondary" onClick={() => openLink(link)}>
+                        Open the link
+                      </button>
+                    )}
                     {skills.length > 0 && (
                       <ul>
                         {skills.map((skill) => (
@@ -247,7 +315,7 @@ export default function App() {
                       {failure}
                     </p>
                   )}
-                  <button type="submit" className="primary" aria-disabled={checking}>
+                  <button type="submit" className="primary" aria-disabled={checking || opening}>
                     {checking ? 'Checking your CV…' : 'Check my match'}
                   </button>
                   <p className="hint">

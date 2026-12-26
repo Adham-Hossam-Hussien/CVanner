@@ -10,39 +10,72 @@ ol {
   padding: 0;
 }
 
+svg {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .big {
-  padding: 0.9rem 1.75rem;
-  font-size: 1.25rem;
+  padding: 0.95rem 1.875rem;
+  font-size: 1.125rem;
+}
+
+.navbar .primary {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.nav-questions {
+  display: none;
 }
 
 /* Opening */
 
 .hero {
-  overflow: hidden;
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
 }
 
-.hero-grid {
+.pitch {
   display: grid;
-  gap: 2.5rem;
-  padding-block: 2.5rem 3rem;
+  justify-items: center;
+  text-align: center;
 }
 
 h1 {
-  font-size: clamp(3rem, 1.2rem + 5.2vw, 6rem);
+  max-width: 21ch;
+  font-size: clamp(2.5rem, 1.35rem + 4.6vw, 4.75rem);
 }
 
 .pitch p:not(.hint) {
-  max-width: 36ch;
-  margin: 1.5rem 0 1.75rem;
-  font-size: 1.25rem;
+  max-width: 56ch;
+  margin: 1.5rem 0 2rem;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  color: var(--ink-soft);
+  text-wrap: balance;
 }
 
 .pitch .hint {
-  margin-top: 1rem;
+  margin-top: 0.875rem;
 }
 
-/* The CV on the scanner. --y is how far down the light is, from 0 to 100. */
+/* The sample check: a CV being read on the left, its result on the right */
 
+.stage {
+  display: grid;
+  gap: 2.25rem;
+  padding: clamp(1.25rem, 4.5vw, 4rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  border-radius: clamp(20px, 2.6vw, 32px);
+}
+
+/* --y is how far down the light is, from 0 to 100 */
 .bed {
   --y: 100;
   position: relative;
@@ -56,8 +89,8 @@ h1 {
 .sheet {
   position: relative;
   grid-area: 1 / 1;
-  padding: clamp(1.5rem, 3vw, 2.75rem);
-  font-size: clamp(1rem, 0.85rem + 0.5vw, 1.2rem);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 12px;
 }
 
 .lit {
@@ -70,9 +103,10 @@ h1 {
 }
 
 .sheet b {
-  padding: 0.05em 0.12em;
-  margin-inline: -0.12em;
+  padding: 0.05em 0.2em;
+  margin-inline: -0.05em;
   font-weight: 700;
+  border-radius: 0.25em;
 }
 
 .lit b {
@@ -80,8 +114,8 @@ h1 {
 }
 
 .cv-name {
-  margin-bottom: 0.15em;
-  font-size: clamp(2rem, 1.2rem + 2.2vw, 3.25rem);
+  margin-bottom: 0.1em;
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
 }
 
 .cv-heading {
@@ -92,19 +126,88 @@ h1 {
 .bed .light {
   position: absolute;
   top: calc(var(--y) * 1%);
-  right: -1.25rem;
-  left: -1.25rem;
+  right: -0.75rem;
+  left: -0.75rem;
   margin-top: -2px;
+  border-radius: 2px;
   pointer-events: none;
+}
+
+.verdict h2 {
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.stage .score {
+  font-size: 1.375rem;
+}
+
+.stage .score strong {
+  font-size: clamp(4.5rem, 3rem + 5vw, 7.5rem);
+}
+
+.meter {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  margin-top: 1.25rem;
+}
+
+/* The outline is always there. The fill arrives once the light has read that skill. */
+.meter span {
+  position: relative;
+  height: 0.875rem;
+  overflow: hidden;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--brand-line);
+}
+
+.meter span::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: var(--match);
+  transition: transform 320ms var(--ease-out);
+}
+
+.meter [data-skill='Docker']::before {
+  background: none;
+  border: 1.5px dashed var(--missing);
+  border-radius: inherit;
+}
+
+.meter .waiting::before {
+  transform: translateX(-101%);
+}
+
+.stage .rows li {
+  min-height: 3rem;
+  font-size: 1.125rem;
+}
+
+.stage .skill-state {
+  font-size: 1rem;
+  transition:
+    opacity 220ms ease,
+    transform 260ms var(--ease-out);
+}
+
+.stage .waiting .skill-state {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-8px);
 }
 
 figcaption {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
   align-items: center;
-  justify-content: space-between;
   min-height: 2.75rem;
-  margin-top: 1rem;
   font-size: 0.875rem;
   color: var(--ink-soft);
 }
@@ -112,82 +215,44 @@ figcaption {
 figcaption button {
   min-height: 2.75rem;
   padding: 0;
-  font-weight: 700;
+  font-weight: 650;
   color: var(--ink);
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.3em;
   background: none;
   border: 0;
   cursor: pointer;
 }
 
-.offer h2 {
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-
-.offer ul {
-  margin-top: 0.5rem;
-  list-style: none;
-}
-
-.offer li {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-  border-top: 1px solid var(--line);
-}
-
-.offer .skill-state {
-  font-size: 1rem;
-}
-
-.offer svg {
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.offer .waiting {
-  color: var(--field);
-}
-
-.offer .waiting .skill-state {
-  visibility: hidden;
-}
-
 /* Shared by the sections below the opening */
 
-:is(.steps, .gap, .paste, .ask) {
-  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+:is(.steps, .paste, .gap, .ask) {
+  padding-block: clamp(4rem, 8vw, 7.5rem);
 }
 
-:is(.steps, .gap, .paste, .ask) h2 {
-  max-width: 18ch;
-  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem);
+:is(.steps, .gap, .ask) p {
+  text-wrap: pretty;
+}
+
+:is(.steps, .paste, .gap, .ask) h2 {
+  max-width: 20ch;
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
 }
 
 h3 {
   font-size: 1.375rem;
-  font-weight: 700;
+  font-weight: 650;
   line-height: 1.25;
+  letter-spacing: -0.015em;
 }
 
 .score {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .score strong {
-  font-size: 3.75rem;
-  font-weight: 720;
-  font-stretch: 110%;
+  font-size: 4rem;
+  font-weight: 680;
   line-height: 1;
   letter-spacing: -0.04em;
 }
@@ -199,147 +264,87 @@ h3 {
 .rows li {
   display: flex;
   align-items: center;
-  min-height: 2.5rem;
-  font-weight: 700;
+  min-height: 2.75rem;
+  font-weight: 650;
   border-top: 1px solid var(--line);
 }
 
-:is(.rows, .labels) svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.typed .mark,
+.rows .mark {
+  margin-inline: 0;
 }
 
-/* Steps: one form, cut into its three parts */
+/* Steps: the form in the order you fill it in */
 
 .steps ol {
   display: grid;
-  margin-top: clamp(2rem, 4vw, 3.5rem);
+  gap: 1.25rem;
+  margin-top: clamp(2rem, 4vw, 3.25rem);
   counter-reset: step;
   list-style: none;
-  background: var(--tint);
 }
 
 .steps ol > li {
   display: grid;
   grid-template-rows: auto auto 1fr;
   gap: 0.5rem;
-  padding: clamp(1.25rem, 2.4vw, 2.25rem);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
   counter-increment: step;
-}
-
-.steps ol > li + li {
-  border-top: 2px solid var(--paper);
+  border-radius: var(--radius-large);
 }
 
 .steps h3::before {
   content: counter(step) '. ';
 }
 
+.steps ol > li p {
+  max-width: 44ch;
+}
+
 .piece {
-  align-self: end;
-  padding: 1.25rem;
+  padding: 1.5rem;
   margin-top: 1.25rem;
-  background: var(--paper);
+  border-radius: 12px;
 }
 
 .pdf {
   display: grid;
   gap: 0.25rem;
+  align-content: center;
   justify-items: center;
-  padding: 1.5rem 0.75rem;
   overflow-wrap: anywhere;
-  border: 2px dashed var(--field);
-  border-radius: var(--radius);
 }
 
 .typed {
   display: grid;
   gap: 0.75rem;
-  align-content: start;
-  height: 100%;
-  padding: 1rem;
-  line-height: 1.7;
-  border: 1px solid var(--field);
-  border-radius: var(--radius);
+  align-content: center;
+  line-height: 1.75;
 }
 
-.piece .score {
-  margin-bottom: 0.75rem;
-}
-
-/* Two checks of the same CV */
-
-.gap .wrap {
+.steps .outcome {
   display: grid;
-  gap: clamp(2.5rem, 5vw, 4rem);
+  gap: 1.25rem 3rem;
 }
 
-.gap-text p {
-  max-width: 44ch;
-  margin-top: 1.25rem;
-  font-size: 1.125rem;
-}
-
-.checks {
-  display: grid;
-  gap: 1.25rem;
-}
-
-.checks article {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: 1rem;
-  padding: clamp(1.25rem, 2.2vw, 2rem);
-}
-
-.checks h3 {
-  font-size: 1.125rem;
-}
-
-.cv-line {
-  line-height: 1.7;
-}
-
-.cv-line ins {
-  text-decoration: none;
-}
-
-.labels {
-  display: grid;
-  gap: 1.5rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--line);
-}
-
-.labels dt {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.labels dd {
-  max-width: 40ch;
-  margin-top: 0.25rem;
-  color: var(--ink-soft);
+.outcome li:first-child {
+  border-top: 0;
 }
 
 /* Paste a job offer */
 
-.paste .wrap {
+.tool {
   display: grid;
   gap: 2.5rem;
+  padding: clamp(1.25rem, 3.5vw, 3rem);
+  margin-top: clamp(2rem, 4vw, 3.25rem);
+  border-radius: var(--radius-large);
+  box-shadow: var(--lift);
 }
 
 .paste label {
   display: block;
-  margin: 1.5rem 0 0.5rem;
+  margin-bottom: 0.625rem;
   font-weight: 600;
 }
 
@@ -358,164 +363,305 @@ h3 {
 .paste .secondary {
   color: var(--accent);
   background: none;
+  border-color: var(--line);
 }
 
 #offer-count {
-  font-size: 1.375rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 650;
   line-height: 1.3;
 }
 
 #known-skills {
+  display: grid;
+  gap: 1.125rem;
   margin-block: 1.25rem;
 }
 
-#known-skills > div {
-  padding-block: 1rem;
-  border-top: 1px solid var(--line);
-}
-
 #known-skills h3 {
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 500;
+  letter-spacing: 0;
   color: var(--ink-soft);
 }
 
 #known-skills ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 1.25rem;
-  margin-top: 0.35rem;
-  font-size: 1.25rem;
-  font-weight: 600;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
   list-style: none;
 }
 
 #known-skills li {
-  padding: 0.05em 0.25em;
-  margin-inline: -0.25em;
-  background: linear-gradient(var(--mark), var(--mark)) left / 0% 100% no-repeat;
-  transition: background-size 220ms var(--ease-out);
+  padding: 0.25rem 0.75rem;
+  font-weight: 550;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
 }
 
 #known-skills .named {
-  background-size: 100% 100%;
+  background: var(--mark);
+  border-color: #b98a10;
+}
+
+/* Two checks of the same CV */
+
+.gap {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.25rem);
+}
+
+.gap-text {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.gap-text p {
+  max-width: 50ch;
+  font-size: 1.125rem;
+}
+
+.gap-text p + p {
+  margin-top: 0.75rem;
+}
+
+.checks {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.checks article {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: var(--radius-large);
+}
+
+.checks h3 {
+  font-size: 1.125rem;
+}
+
+.checks .score strong {
+  font-size: clamp(4rem, 2.8rem + 4vw, 6.25rem);
+}
+
+.cv-line {
+  max-width: 44ch;
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+
+.cv-line .mark {
+  margin-inline: 0;
+}
+
+.cv-line ins {
+  text-decoration: none;
+}
+
+.labels {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.labels dt {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.labels dd {
+  max-width: 40ch;
+  margin-top: 0.25rem;
+  color: var(--ink-soft);
 }
 
 /* Questions */
 
-.questions {
+.ask {
   display: grid;
   gap: 2rem;
-  margin-top: clamp(2rem, 4vw, 3rem);
+  padding-top: 0;
 }
 
-.questions > div {
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--field);
+.questions details {
+  border-bottom: 1px solid var(--line);
 }
 
-.ask p {
-  max-width: 62ch;
-  margin-top: 0.5rem;
+summary {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1.25rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary h3 {
+  font-size: 1.1875rem;
+}
+
+summary svg {
+  color: var(--accent);
+  transition: transform 200ms var(--ease-out);
+}
+
+[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+.questions p {
+  max-width: 65ch;
+  padding-bottom: 1.5rem;
+  color: var(--ink-soft);
 }
 
 /* Close */
 
 .close {
-  overflow: hidden;
-}
-
-.close .wrap {
   display: grid;
-  gap: 2rem;
-  align-items: center;
-  justify-items: start;
-  padding-block: clamp(3.5rem, 7vw, 6rem);
+  justify-items: center;
+  padding: clamp(3.5rem, 8vw, 6.5rem) 1.5rem;
+  text-align: center;
+  border-radius: clamp(20px, 2.6vw, 32px);
 }
 
 .close h2 {
-  font-size: clamp(2.5rem, 1.5rem + 3.4vw, 4.5rem);
+  font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
 }
 
 .close p {
-  margin-top: 1rem;
+  margin: 1.25rem 0 2rem;
   font-size: 1.125rem;
+  color: var(--ink-soft);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 2.5rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .paste .secondary:hover {
+    background: var(--tint);
+  }
+
+  summary:hover h3 {
+    color: var(--accent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #known-skills li {
+  #known-skills li,
+  .meter span::before,
+  .stage .skill-state,
+  summary svg {
     transition: none;
   }
 }
 
+@media (max-width: 26rem) {
+  .navbar .wrap {
+    gap: 1rem;
+  }
+
+  .navbar .primary {
+    padding-inline: 0.875rem;
+  }
+
+  .navbar .nav-action {
+    display: none;
+  }
+}
+
 @media (min-width: 40rem) {
-  .checks,
-  .questions {
-    grid-template-columns: 1fr 1fr;
-    column-gap: clamp(1.25rem, 4vw, 4rem);
+  .nav-questions {
+    display: inline-flex;
   }
 
   .checks {
-    column-gap: 1.25rem;
+    grid-template-columns: 1fr 1fr;
   }
 
   .labels {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  .steps .outcome {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
 }
 
 @media (min-width: 60rem) {
-  .hero-grid {
-    grid-template-rows: auto 1fr;
-    grid-template-columns: 1.05fr 1fr;
-    column-gap: 5vw;
-    padding-top: 3.5rem;
-  }
-
-  .demo {
-    grid-row: 1 / 3;
-    grid-column: 2;
-  }
-
-  .offer {
-    max-width: 28rem;
-  }
-
-  .steps ol {
-    grid-template-rows: auto auto 1fr;
-    grid-template-columns: 3fr 4fr 4fr;
-  }
-
-  .steps ol > li {
-    grid-row: 1 / 4;
-    grid-template-rows: subgrid;
-  }
-
-  .steps ol > li + li {
-    border-top: 0;
-    border-left: 2px solid var(--paper);
-  }
-
-  .piece {
-    align-self: stretch;
-  }
-
-  .gap .wrap {
-    grid-template-columns: 1fr 1.35fr;
+  .stage {
+    grid-template-columns: 1.15fr 1fr;
+    column-gap: clamp(3rem, 6vw, 5.5rem);
     align-items: center;
   }
 
-  .labels {
+  figcaption {
     grid-column: 1 / -1;
+    margin-block: -0.5rem -1.5rem;
   }
 
-  .paste .wrap {
+  .steps ol {
+    grid-template-columns: 5fr 7fr;
+  }
+
+  .steps ol > li:last-child {
+    grid-column: 1 / -1;
+    grid-template-rows: auto;
+    grid-template-columns: 5fr 7fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .steps ol > li:last-child h3 {
+    margin-bottom: 0.5rem;
+  }
+
+  .steps .outcome {
+    padding: 1.5rem 2rem;
+    margin-top: 0;
+  }
+
+  .tool {
     grid-template-columns: 1fr 1fr;
-    column-gap: clamp(2.5rem, 6vw, 6rem);
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
   }
 
-  .close .wrap {
-    grid-template-columns: 1fr auto;
+  .paste-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .paste-text textarea {
+    flex: 1;
+  }
+
+  .gap-text {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+  }
+
+  .ask {
+    grid-template-columns: 5fr 7fr;
   }
 }
