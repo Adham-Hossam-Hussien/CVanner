@@ -25,6 +25,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -34,6 +35,7 @@ import com.example.resumeats.exception.GlobalExceptionHandler;
 import com.example.resumeats.service.CandidateService;
 import com.example.resumeats.service.JobPostingService;
 import com.example.resumeats.service.PdfTextExtractionService;
+import com.example.resumeats.service.UploadRateLimiter;
 
 class InputValidationTests {
 
@@ -41,7 +43,7 @@ class InputValidationTests {
 	private final CandidateService candidates = mock(CandidateService.class);
 	private final MockMvc mvc = MockMvcBuilders
 			.standaloneSetup(new JobPostingController(jobs, null, null, null),
-					new ResumeController(new PdfTextExtractionService(), null, null, candidates),
+					new ResumeController(new PdfTextExtractionService(), null, null, candidates, new UploadRateLimiter(4)),
 					new MatchResultController(null))
 			.setControllerAdvice(new GlobalExceptionHandler()).addFilters(new RequestGuard()).build();
 
@@ -92,6 +94,27 @@ class InputValidationTests {
 		upload("a".repeat(121)).andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("Name is too long"));
 		upload("Zoë O'Brien").andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("File is not a PDF"));
 		verifyNoInteractions(candidates);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "/api/resumes", "/api/resumes/extract-contact-info", "/api/resumes/analyze-and-save" })
+	void refusesMoreUploadsThanTheLimit(String address) throws Exception {
+		// Files that are refused count too, because reading them also takes work
+		for (int i = 0; i < 4; i++) {
+			mvc.perform(uploadFrom("203.0.113.1", address)).andExpect(status().isBadRequest());
+		}
+		mvc.perform(uploadFrom("203.0.113.1", address)).andExpect(status().isTooManyRequests())
+				.andExpect(header().exists("Retry-After"))
+				.andExpect(jsonPath("$.error").value("Too many CVs uploaded"));
+		mvc.perform(uploadFrom("203.0.113.2", address)).andExpect(status().isBadRequest());
+	}
+
+	private static RequestBuilder uploadFrom(String visitor, String address) {
+		return multipart(address).file(new MockMultipartFile("file", "cv.pdf", "application/pdf", "<script>".getBytes()))
+				.param("name", "Test").with(request -> {
+					request.setRemoteAddr(visitor);
+					return request;
+				});
 	}
 
 	private ResultActions upload(String name) throws Exception {
