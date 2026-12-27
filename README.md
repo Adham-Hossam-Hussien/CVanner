@@ -181,6 +181,7 @@ One visitor can open 10 links per minute and upload 30 CVs per hour, and gets a 
 | Method | Path | What it does |
 | --- | --- | --- |
 | POST | `/api/matches/candidates/{candidateId}/jobs/{jobId}` | Calculate and save a match score. Needs the CV's `cvCode` in the `X-CV-Code` header, and answers 404 without it |
+| DELETE | `/api/matches/candidates/{candidateId}` | Delete a CV and all its checks. Needs the CV's `cvCode` in the `X-CV-Code` header |
 | GET | `/api/matches/jobs/{jobId}/ranking` | Hidden. Rank the candidates already scored for a job |
 
 Paths ending in `/page` also accept `page` (starts at 0), `size` (up to 100), `sortBy` and `direction` (`ASC` or `DESC`).

@@ -167,4 +167,34 @@ public class MatchScoringService {
 	          jobPostingRepository.deleteById(jobId);
 	      }
 	  }
+
+	  /**
+	   * Deletes a CV with every check made with it, also when a check never finished.
+	   * False when there is no such CV or the code is wrong.
+	   */
+	  @Transactional
+	  public boolean deleteCv(Long candidateId, String cvCode) {
+	      Candidate candidate = candidateRepository.findById(candidateId)
+	              .filter(found -> SecretCodes.matches(cvCode, found.getCvCodeHash()))
+	              .orElse(null);
+	      if (candidate == null) {
+	          return false;
+	      }
+
+	      List<MatchResult> checks = matchResultRepository.findByCandidate_Id(candidateId);
+	      Set<Long> jobIds = checks.stream()
+	              .map(check -> check.getJobPosting().getId())
+	              .collect(Collectors.toSet());
+
+	      matchResultRepository.deleteAll(checks);
+	      matchResultRepository.flush();
+	      candidateRepository.delete(candidate);
+
+	      for (Long jobId : jobIds) {
+	          if (matchResultRepository.countByJobPosting_Id(jobId) == 0) {
+	              jobPostingRepository.deleteById(jobId);
+	          }
+	      }
+	      return true;
+	  }
 }

@@ -1,8 +1,12 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { checkMatch, findSkills, readJobLink } from './api.js'
+import { checkMatch, deleteSaved, findSkills, readJobLink } from './api.js'
+import DeleteData from './DeleteData.jsx'
 import FileField from './FileField.jsx'
 import Result from './Result.jsx'
+import { savedCvs } from './saved.js'
 import { labelOf, linkIn } from './skills.js'
+import { useSlow } from './slow.js'
+import { WAKING } from './waiting.js'
 
 // How long to wait after the last key before looking for skills in the offer
 const PAUSE = 500
@@ -76,7 +80,12 @@ export default function App() {
   const [openedLink, setOpenedLink] = useState(null)
   const [failure, setFailure] = useState(null)
   const [result, setResult] = useState(null)
+  const [hasSaved, setHasSaved] = useState(() => savedCvs().length > 0)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteProblem, setDeleteProblem] = useState(null)
+  const [deleted, setDeleted] = useState(false)
   const failureRef = useRef(null)
+  const deletedRef = useRef(null)
   const offerRef = useRef(null)
   const focusNext = useRef(null)
   // Only the newest link may fill the field. Editing the field drops a link that is still opening.
@@ -86,6 +95,8 @@ export default function App() {
   const reading = !link && offer.trim() !== '' && named.offer !== offer
   const withoutRemoved = (found) => found.filter((skill) => !removed.includes(skill.name))
   const skills = link || reading ? [] : withoutRemoved(named.skills)
+  const slowOffer = useSlow(opening || reading, offer)
+  const slowCheck = useSlow(checking)
 
   // Coming back from a result, start at the field that needs changing
   useEffect(() => {
@@ -97,6 +108,10 @@ export default function App() {
   useEffect(() => {
     if (failure) failureRef.current.focus()
   }, [failure])
+
+  useEffect(() => {
+    if (deleted) deletedRef.current.focus()
+  }, [deleted])
 
   // Look for skills once the typing stops. A newer text drops the answer to an older one.
   useEffect(() => {
@@ -160,6 +175,7 @@ export default function App() {
 
   function edited(field) {
     setFailure(null)
+    setDeleted(false)
     setErrors((current) => ({ ...current, [field]: undefined }))
   }
 
@@ -171,12 +187,13 @@ export default function App() {
 
   async function submit(event) {
     event.preventDefault()
-    if (checking || opening) return
+    if (checking || opening || deleting) return
     if (link) {
       openLink(link)
       return
     }
     setFailure(null)
+    setDeleted(false)
     let found = named
     if (offer.trim() && (reading || named.problem)) {
       setChecking(true)
@@ -213,10 +230,31 @@ export default function App() {
       setFailure(error.message)
     } finally {
       setChecking(false)
+      setHasSaved(savedCvs().length > 0)
+    }
+  }
+
+  async function deleteData() {
+    setDeleteProblem(null)
+    setDeleting(true)
+    try {
+      await deleteSaved()
+      setHasSaved(false)
+      setDeleted(true)
+      if (result) {
+        setResult(null)
+        setFile(null)
+        setName('')
+      }
+    } catch (error) {
+      setDeleteProblem(error.message)
+    } finally {
+      setDeleting(false)
     }
   }
 
   function startAgain(field) {
+    if (deleting) return
     focusNext.current = field
     // An edited PDF has to be chosen again: the browser can't send the old copy once it changes
     if (field === 'cv') setFile(null)
@@ -233,6 +271,15 @@ export default function App() {
   else if (skills.length > 0) {
     offerStatus = `${skills.length} ${skills.length === 1 ? 'skill' : 'skills'} to check`
   }
+
+  const deleteRow = hasSaved && !checking && (
+    <DeleteData
+      deleting={deleting}
+      error={deleteProblem}
+      onDelete={deleteData}
+      onCancel={() => setDeleteProblem(null)}
+    />
+  )
 
   return (
     <>
@@ -254,12 +301,19 @@ export default function App() {
             offer={offer}
             onNewCv={() => startAgain('cv')}
             onNewOffer={() => startAgain('offer')}
-          />
+          >
+            {deleteRow}
+          </Result>
         ) : (
           <>
             <div className="band on-brand">
               <div className="wrap">
                 <h1 className="display">See how your CV matches a job</h1>
+                {deleted && (
+                  <p className="done" ref={deletedRef} tabIndex={-1}>
+                    Your data is deleted.
+                  </p>
+                )}
               </div>
             </div>
             <form className="wrap" onSubmit={submit} noValidate aria-busy={checking}>
@@ -310,9 +364,10 @@ export default function App() {
                     )}
                   </div>
                   <div className="found-skills">
-                    <p id="offer-found" role="status">
-                      {offerStatus}
-                    </p>
+                    <div id="offer-found" role="status">
+                      <p>{offerStatus}</p>
+                      {slowOffer && !checking && <p className="hint">{WAKING}</p>}
+                    </div>
                     {openedLink && (
                       <p className="hint">
                         This is the text CVanner found at{' '}
@@ -368,11 +423,13 @@ export default function App() {
                   <button type="submit" className="primary" aria-disabled={checking || opening}>
                     {checking ? 'Checking your CV…' : 'Check my match'}
                   </button>
-                  <p className="hint">
-                    Each check saves your name, your CV&apos;s text and contact details, and the
-                    first line and skills of the job offer in CVanner&apos;s database.
+                  <p className="hint" role="status">
+                    {slowCheck
+                      ? WAKING
+                      : "Each check saves your name, your CV's text and contact details, and the first line and skills of the job offer in CVanner's database."}
                   </p>
                 </div>
+                {deleteRow}
 
                 {checking && (
                   <div className="scan" aria-hidden="true">

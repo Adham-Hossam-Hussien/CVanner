@@ -1,3 +1,5 @@
+import { forget, remember, savedCvs } from './saved.js'
+
 const UNREACHABLE = "Couldn't reach the CVanner server. Check that it's running, then try again."
 
 // Backend messages that need explaining to the person using the page
@@ -71,6 +73,9 @@ export async function checkMatch({ name, file, title, skills }) {
     "We couldn't read this CV. Check that the PDF opens on your computer, or choose another one.",
   )
 
+  // Kept before the next steps, so the CV can be deleted even if one of them fails
+  remember({ id: cv.candidateId, code: cv.cvCode })
+
   const job = await post(
     '/api/jobs',
     {
@@ -87,4 +92,24 @@ export async function checkMatch({ name, file, title, skills }) {
   )
 
   return { score: match.matchScore, found: cv.skills }
+}
+
+// Deletes every CV this browser sent, with its results. A CV that is already gone counts as deleted.
+export async function deleteSaved() {
+  for (const { id, code } of savedCvs()) {
+    let response
+    try {
+      response = await fetch(`/api/matches/candidates/${id}`, {
+        method: 'DELETE',
+        headers: { 'X-CV-Code': code },
+      })
+    } catch {
+      throw new Error(UNREACHABLE)
+    }
+    const body = response.ok ? null : await response.json().catch(() => null)
+    if (!response.ok && body?.error !== 'CV not found') {
+      throw new Error("CVanner couldn't delete your data. Try again in a few minutes.")
+    }
+    forget(id)
+  }
 }

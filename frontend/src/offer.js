@@ -2,6 +2,7 @@
 // A link is opened by the backend, once the matching page asks for it.
 import { findSkills } from './api.js'
 import { labelOf, linkIn } from './skills.js'
+import { SLOW_AFTER, WAKING } from './waiting.js'
 
 const PAUSE = 500
 
@@ -30,6 +31,9 @@ function show(message, skills = []) {
 
 async function look() {
   const mine = ++turn
+  const slow = setTimeout(() => {
+    if (mine === turn) count.textContent = WAKING
+  }, SLOW_AFTER)
   try {
     const skills = await findSkills(text.value)
     if (mine !== turn) return
@@ -38,6 +42,8 @@ async function look() {
     else show("CVanner didn't find any skills it knows in this text.")
   } catch (error) {
     if (mine === turn) show(error.message)
+  } finally {
+    clearTimeout(slow)
   }
 }
 

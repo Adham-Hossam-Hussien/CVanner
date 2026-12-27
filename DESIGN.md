@@ -170,6 +170,8 @@ Before changing the font, check the space after "CV". Some fonts, such as Onest,
 
 - **Primary button** (`.primary`): `--action` with `--paper` text, weight 650, at least `2.75rem` high, `0.5rem 1.25rem` padding. On brand green it is `--paper` with `--brand` text. Hover uses `--action-deep`, pressing scales it to 0.97. `.big` has `0.95rem 1.875rem` padding and `1.125rem` text.
 - **Secondary button** (`.secondary`): the same shape with no fill and `--action` text. The border is `--action` on the matching page and `--line` on the landing page. Hover fills it with `--tint`.
+- **Quiet button** (`.quiet`): underlined `--action` text without a border, for an action that isn't part of the main task, such as "Delete my data".
+- **Danger button** (`.danger`): a primary button filled with `--error`. Only for the final step of deleting something.
 - **Text field:** `--paper` with a `1px` `--field` border, at least `2.75rem` high. An error turns the border `--error` and adds a message below, `0.875rem` at weight 600.
 - **CV drop area** (`.file`): `--tint` with a `2px` dashed `--field` border. The border turns solid once a file is chosen or dragged over it.
 - **Highlighted skill** (`.mark`): `--mark` before a check, `--match-fill` when found, `--missing-fill` with a `1.5px` dashed outline when missing. Corners are `0.25em`.
@@ -196,5 +198,7 @@ The light is the one authored movement, and it moves slowly.
 - **Matching** (`frontend/check.html`, and `App.jsx`, `Result.jsx`, `check.css` in `frontend/src`): the React screen. One paper sheet over a brand green band.
   - **Form:** the CV on the left, the whole job offer on the right, one button along the bottom. Skills found in the offer are listed as it's pasted. A pasted link opens at once and its text fills the same field; a typed link gets an "Open the link" button. If a link can't be read, the button says "Try again" next to a link that opens the page in a new tab.
   - **Result:** replaces the form. The score sits in the band with one block per skill. Missing skills come first and largest, then the job offer itself, marked up: green is in the CV, red with a dashed outline is missing.
+  - **Delete my data:** the last row of the sheet, on the result and on the form, while this browser has saved CVs. It asks for confirmation in the same row, without a dialog. Afterwards the band says the data is deleted.
+  - **Waiting:** after 3 seconds, a line of hint text says the server may be starting. It takes the place of the text next to the button, so nothing moves.
 
 Sam Taylor, the sample CV and the sample job offer are made up. The landing page says so under the sample check.
