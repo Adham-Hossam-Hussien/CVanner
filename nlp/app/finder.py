@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -11,9 +12,6 @@ from pathlib import Path
 import numpy as np
 import snowballstemmer
 import spacy
-from spacy.matcher import PhraseMatcher
-from spacy.tokens import Doc
-from spacy.util import filter_spans
 
 from .meaning import Meaning
 from .phrases import phrases
@@ -76,17 +74,38 @@ def _flatten(text):
     return re.sub(r"(?<=\w)[-‐‑–](?=\w)", " ", text)
 
 
+class _Names:
+    """Finds names in a list of words. A dictionary holds 100,000 names in a few megabytes."""
+
+    def __init__(self):
+        self._skill_ids = {}
+        self._longest = {}  # by first word
+
+    def add(self, words, skill_id):
+        name = tuple(map(sys.intern, words))
+        self._skill_ids.setdefault(name, skill_id)
+        self._longest[name[0]] = max(len(name), self._longest.get(name[0], 0))
+
+    def find(self, words):
+        for start, first in enumerate(words):
+            for end in range(start + 1, min(start + self._longest.get(first, 0), len(words)) + 1):
+                skill_id = self._skill_ids.get(tuple(words[start:end]))
+                if skill_id is not None:
+                    yield start, end, skill_id
+
+
 class SkillFinder:
     def __init__(self, data=DATA):
         self._nlp = spacy.blank("en")
         self._skills = {}
         # One word: only plurals may differ, because "accountant" is not "accounting".
         # Several words: endings may differ, so "managing staff" finds "manage staff".
-        self._words = PhraseMatcher(self._nlp.vocab, attr="NORM")
-        self._phrases = PhraseMatcher(self._nlp.vocab, attr="NORM")
+        self._words = _Names()
+        self._phrases = _Names()
         # Names that are also everyday words, such as Go and Excel: capitals must match
-        self._exact = PhraseMatcher(self._nlp.vocab, attr="ORTH")
+        self._exact = _Names()
         self._load(data)
+        _stem.cache_clear()
         self._meaning = Meaning(data / "model")
         self._known, self._known_vectors = self._load_vectors(data / ".cache")
 
@@ -97,6 +116,8 @@ class SkillFinder:
         return sorted({skill.name for skill in self._skills.values()}, key=str.lower)
 
     def _load(self, data):
+        # A tokenizer of its own, because spaCy remembers every word it has seen
+        split = spacy.blank("en").make_doc
         ignored = {
             line.strip().lower()
             for line in (data / "ignored_names.txt").read_text(encoding="utf-8").splitlines()
@@ -117,7 +138,7 @@ class SkillFinder:
             claimed[key] = (name, skill_id)
             # "CTA" is an abbreviation, but "cta" or "did" in small letters is not
             if skill_id.startswith("http") and len(name) <= 5 and name.isupper():
-                self._exact.add(skill_id, [self._nlp.make_doc(name)])
+                self._exact.add([t.text for t in split(name)], skill_id)
                 claimed[key] = None
 
         with open(data / "esco_skills.csv", encoding="utf-8", newline="") as file:
@@ -137,7 +158,7 @@ class SkillFinder:
             claim(name, skill_id)
             others += [(other, skill_id) for other in row.get("other_names", [])]
             for spelling in row.get("exact", []):
-                self._exact.add(skill_id, [self._nlp.make_doc(spelling)])
+                self._exact.add([t.text for t in split(spelling)], skill_id)
         self._everyday = others
         for other, skill_id in others:
             claim(other, skill_id)
@@ -152,54 +173,34 @@ class SkillFinder:
                 claim(_EMPTY_VERB.sub("", row["name"]), row["uri"])
 
         actions = {row["uri"] for row in esco if row["kind"] == "skill"}
-        words, phrases = {}, {}
         for name, skill_id in filter(None, claimed.values()):
-            doc = self._nlp.make_doc(_flatten(name))
-            group, change = (words, _singular) if len(doc) == 1 else (phrases, _stem)
-            group.setdefault(skill_id, []).append(self._normalised(doc, change))
-            if skill_id in actions and 2 <= len(doc) <= 4 and not _SMALL_WORDS & {t.lower_ for t in doc}:
+            words = [t.lower_ for t in split(_flatten(name))]
+            names, change = (self._words, _singular) if len(words) == 1 else (self._phrases, _stem)
+            names.add(map(change, words), skill_id)
+            if skill_id in actions and 2 <= len(words) <= 4 and not _SMALL_WORDS & set(words):
                 # ESCO says "plan menus" where people write "menu planning"
-                turned = Doc(self._nlp.vocab, words=[t.text for t in doc[1:]] + [doc[0].text])
-                group[skill_id].append(self._normalised(turned, change))
-        for skill_id, docs in words.items():
-            self._words.add(skill_id, docs)
-        for skill_id, docs in phrases.items():
-            self._phrases.add(skill_id, docs)
-
-    def _normalised(self, doc, change):
-        """A copy of the doc whose tokens compare by their changed form."""
-        copy = Doc(self._nlp.vocab, words=[t.text for t in doc], spaces=[bool(t.whitespace_) for t in doc])
-        for token in copy:
-            token.norm_ = change(token.lower_)
-        return copy
+                names.add(map(change, words[1:] + words[:1]), skill_id)
 
     def find(self, text):
         flat = _flatten(text)
         doc = self._nlp.make_doc(flat)
-        spans = []
-        for matcher, view in (
-            (self._exact, doc),
-            (self._words, self._normalised(doc, _singular)),
-            (self._phrases, self._normalised(doc, _stem)),
-        ):
-            for match, start, end in matcher(view):
-                span = doc[start:end]
-                if matcher is self._exact and self._is_plain_word(doc, start, end):
-                    continue
-                spans.append((span, self._nlp.vocab.strings[match]))
+        lower = [t.lower_ for t in doc]
+        matches = [
+            match for match in self._exact.find([t.text for t in doc]) if not self._is_plain_word(doc, *match[:2])
+        ]
+        matches += self._words.find([_singular(word) for word in lower])
+        matches += self._phrases.find([_stem(word) for word in lower])
 
-        skill_ids = {}
-        for span, skill_id in spans:
-            skill_ids.setdefault((span.start, span.end), skill_id)
         found = {}
         # Of overlapping names the longest wins: "React Native" is not also "React"
-        for span in filter_spans([span for span, _ in spans]):
+        for first, last, skill_id in _longest_first(matches):
+            span = doc[first:last]
             if self._is_denied(flat, span.start_char, span.end_char):
                 continue
-            skill = self._skills[skill_ids[(span.start, span.end)]]
+            skill = self._skills[skill_id]
             entry = found.setdefault(skill.id, Found(skill))
             entry.mentions.append((span.start_char, span.end_char, _line(text, span.start_char)))
-        named = [(span.start_char, span.end_char) for span, _ in spans]
+        named = [(doc[first:last].start_char, doc[first:last].end_char) for first, last, _ in matches]
         for start, end, skill in self._find_by_meaning(flat, named):
             entry = found.setdefault(skill.id, Found(skill))
             entry.mentions.append((start, end, _line(text, start)))
@@ -287,6 +288,16 @@ class SkillFinder:
         if _DENIED_BEFORE.search(before):
             return True
         return bool(_NO.search(before) and _EXPERIENCE.match(text, end))
+
+
+def _longest_first(matches):
+    """The matches that stay when, of any that overlap, only the longest one counts."""
+    taken = set()
+    for match in sorted(matches, key=lambda match: (match[0] - match[1], match[0])):
+        places = range(match[0], match[1])
+        if taken.isdisjoint(places):
+            taken.update(places)
+            yield match
 
 
 def _touches(start, end, places):
