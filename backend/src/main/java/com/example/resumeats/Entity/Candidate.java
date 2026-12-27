@@ -3,6 +3,9 @@ package com.example.resumeats.Entity;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,6 +31,11 @@ public class Candidate {
 	private String resumeFileName;
 	@Lob
 	private String rawText;
+
+	// Hash of the secret code its visitor got. See SecretCodes.
+	@JsonIgnore
+	@Column(name = "cv_code_hash", length = 64)
+	private String cvCodeHash;
 	
 	@ManyToMany
 	@JoinTable(
@@ -38,6 +46,12 @@ public class Candidate {
 	private Set<Skill> skills = new HashSet<>();
 	
 	
+	public String getCvCodeHash() {
+		return cvCodeHash;
+	}
+	public void setCvCodeHash(String cvCodeHash) {
+		this.cvCodeHash = cvCodeHash;
+	}
 	public Set<Skill> getSkills() {
 		return skills;
 	}

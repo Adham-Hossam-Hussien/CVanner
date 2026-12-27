@@ -100,3 +100,8 @@ def test_meaning_does_not_depend_on_the_other_phrases(finder):
     alone = meaning.vectors([phrase])[0]
     together = meaning.vectors([phrase, "friendly bakery team in the city centre", "forklift"])[0]
     assert (alone == together).all()
+
+
+def test_main_name_wins_when_two_skills_share_it(finder):
+    # ESCO also lists this as another name of "use logical reasoning"
+    assert names(finder, "critical thinking") == {"Critical thinking"}

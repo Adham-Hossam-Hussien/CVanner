@@ -19,12 +19,6 @@ import com.example.resumeats.dto.CandidateRankingResponse;
 import com.example.resumeats.repository.CandidateRepository;
 import com.example.resumeats.repository.JobPostingRepository;
 import com.example.resumeats.repository.MatchResultRepository;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.util.Base64;
-import java.nio.charset.StandardCharsets;
-import java.util.HexFormat;
 @Service
 public class MatchScoringService {
 
@@ -32,7 +26,6 @@ public class MatchScoringService {
 	private final CandidateRepository candidateRepository;
 	private final JobPostingRepository jobPostingRepository;
 	private final MatchResultRepository matchResultRepository;
-	private final SecureRandom secureRandom = new SecureRandom();
 	
 	public MatchScoringService(CandidateRepository candidateRepository, JobPostingRepository jobPostingRepository,
 			MatchResultRepository matchResultRepository) {
@@ -42,10 +35,13 @@ public class MatchScoringService {
 	}
 	
 	@Transactional
-	public MatchResultResponse  calculateMatch(Long candidateId,Long jobId) {
+	public MatchResultResponse  calculateMatch(Long candidateId,Long jobId, String cvCode) {
 		
 
+	    // The numbers are easy to guess, so only the visitor who uploaded the CV may use it.
+	    // A wrong code gets the same answer as a CV that doesn't exist.
 	    Candidate candidate = candidateRepository.findById(candidateId)
+	            .filter(found -> SecretCodes.matches(cvCode, found.getCvCodeHash()))
 	            .orElseThrow(() -> new ResponseStatusException(
 	                    HttpStatus.NOT_FOUND, "Candidate not found"));
 
@@ -85,10 +81,10 @@ public class MatchScoringService {
 	    result.setMatchScore(Math.round(matchScore * 100.0) / 100.0);
 
 	    // Generate a new delete code
-	    String deleteCode = generateDeleteCode();
+	    String deleteCode = SecretCodes.create();
 
 	    // Store only the hash
-	    result.setDeleteCodeHash(hashDeleteCode(deleteCode));
+	    result.setDeleteCodeHash(SecretCodes.hash(deleteCode));
 
 	    result = matchResultRepository.save(result);
 
@@ -142,39 +138,6 @@ public class MatchScoringService {
 	  }
 	  
 	  
-	  private String generateDeleteCode() {
-		  byte[] randomBytes = new byte[32];
-		  secureRandom.nextBytes(randomBytes);
-		  
-		  return Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
-	  }
-	  private String hashDeleteCode(String deleteCode) {
-		    try {
-		        MessageDigest digest = MessageDigest.getInstance("SHA-256");
-
-		        byte[] hashBytes = digest.digest(
-		                deleteCode.getBytes(StandardCharsets.UTF_8)
-		        );
-
-		        return HexFormat.of().formatHex(hashBytes);
-
-		    } catch (NoSuchAlgorithmException e) {
-		        throw new IllegalStateException("SHA-256 algorithm not available", e);
-		    }
-		}
-	  private boolean isValidDeleteCode(String rawCode, String storedHash) {
-		    if (rawCode == null || rawCode.isBlank() || storedHash == null) {
-		        return false;
-		    }
-
-		    String submittedHash = hashDeleteCode(rawCode);
-
-		    return MessageDigest.isEqual(
-		            submittedHash.getBytes(StandardCharsets.UTF_8),
-		            storedHash.getBytes(StandardCharsets.UTF_8)
-		    );
-		}
-	  
 	  @Transactional
 	  public void deleteCheck(Long matchId, String deleteCode) {
 
@@ -182,7 +145,7 @@ public class MatchScoringService {
 	              .orElseThrow(() -> new ResponseStatusException(
 	                      HttpStatus.NOT_FOUND, "Check not found"));
 
-	      if (!isValidDeleteCode(deleteCode, result.getDeleteCodeHash())) {
+	      if (!SecretCodes.matches(deleteCode, result.getDeleteCodeHash())) {
 	          throw new ResponseStatusException(
 	                  HttpStatus.NOT_FOUND, "Check not found or invalid delete code");
 	      }

@@ -9,24 +9,26 @@ import com.example.resumeats.dto.ResumeContactInfo;
 @Service
 public class ResumeParserService {
 
+	 // Every part has a longest length. It keeps the matches within the database columns, and stops
+	 // a text made for it from keeping the search busy.
 	 private static final Pattern EMAIL_PATTERN =
 	            Pattern.compile(
-	                    "(?i)\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b"
+	                    "(?i)\\b[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,160}\\.[A-Z]{2,24}\\b"
 	            );
 	 
 	  private static final Pattern PHONE_PATTERN =
 	            Pattern.compile(
-	                    "(?i)(?:phone|mobile|tel|telephone)\\s*[:：-]?\\s*(\\+?[0-9][0-9\\h().-]{6,}[0-9])"
+	                    "(?i)(?:phone|mobile|tel|telephone)\\s*[:：-]?\\s*(\\+?[0-9][0-9\\h().-]{6,30}[0-9])"
 	            );
 	  
 	  private static final Pattern GITHUB_PATTERN =
 	            Pattern.compile(
-	                    "(?i)(?:https?://)?(?:www\\.)?github\\.com/[A-Za-z0-9-]+/?"
+	                    "(?i)(?:https?://)?(?:www\\.)?github\\.com/[A-Za-z0-9-]{1,39}/?"
 	            );
 
 	    private static final Pattern LINKEDIN_PATTERN =
 	            Pattern.compile(
-	                    "(?i)(?:https?://)?(?:www\\.)?linkedin\\.com/(?:in|pub)/[A-Za-z0-9_%.-]+/?"
+	                    "(?i)(?:https?://)?(?:www\\.)?linkedin\\.com/(?:in|pub)/[A-Za-z0-9_%.-]{1,150}/?"
 	            );
 	    
 	    public ResumeContactInfo extractContactInfo(String text) {
