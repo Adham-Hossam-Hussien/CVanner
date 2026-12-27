@@ -1,0 +1,16 @@
+Backend Engineer
+We build booking software for sports clubs.
+
+Must have
+- [[Java]] 21 and [[Spring Boot]]
+- [[PostgreSQL]] or [[MySQL]]
+- [[Docker]] and [[Kubernetes]]
+- [[RESTful APIs]]
+- [[Git]]
+
+Nice to have
+- [[Go]] or [[Python]]
+- [[Machine learning]]
+- [[Agile]] experience
+
+You can work from home. We go to one conference a year and are quick to react to feedback.

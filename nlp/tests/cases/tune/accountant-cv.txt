@@ -1,0 +1,16 @@
+Daniel Okoro
+Accountant
+daniel.okoro@example.com
+
+Experience
+Accountant, Brightwater Ltd, 2019 to 2026
+- Prepared monthly [[financial statements]] for three companies
+- Did [[bank reconciliation]] every week
+- Ran [[payroll]] for 60 staff
+- Looked after [[accounts payable]] and [[accounts receivable]]
+- Filed VAT returns on time
+
+Skills
+[[Bookkeeping]], [[financial reporting]], [[budgeting]], [[Microsoft Excel]], [[SAP]], [[QuickBooks]]
+
+I have no experience with {{auditing}}.
