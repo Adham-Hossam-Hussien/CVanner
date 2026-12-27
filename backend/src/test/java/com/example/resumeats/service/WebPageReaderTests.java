@@ -72,6 +72,17 @@ class WebPageReaderTests {
 				.hasMessageContaining("not allowed");
 	}
 
+	@ParameterizedTest
+	@ValueSource(ints = { 401, 403, 429, 999 })
+	void tellsARefusalApartFromOtherFailures(int status) {
+		URI refused = serve("/refused", status, "Content-Type", "text/html", bytes("<p>Sign in</p>"));
+		URI gone = serve("/gone", 404, "Content-Type", "text/html", bytes("<p>Gone</p>"));
+
+		assertThatThrownBy(() -> localReader.read(refused)).isInstanceOf(WebPageReader.RefusedException.class);
+		assertThatThrownBy(() -> localReader.read(gone)).isInstanceOf(IOException.class)
+				.isNotInstanceOf(WebPageReader.RefusedException.class);
+	}
+
 	@Test
 	void stopsAfterTooManyRedirects() {
 		URI loop = serve("/loop", 302, "Location", "/loop", new byte[0]);

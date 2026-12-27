@@ -12,6 +12,7 @@ import java.net.UnknownHostException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import org.apache.hc.client5.http.DnsResolver;
@@ -44,7 +45,17 @@ import jakarta.annotation.PreDestroy;
 @Component
 public class WebPageReader {
 
-		private static final int MAX_BYTES = 3 * 1024 * 1024;
+	/** The site answered, but doesn't allow this visit: it needs a login or limits automated visits. */
+	static class RefusedException extends IOException {
+		RefusedException(int status) {
+			super("Refused with status " + status);
+		}
+	}
+
+	// 999 is LinkedIn's own status for this
+	private static final Set<Integer> REFUSALS = Set.of(401, 403, 429, 999);
+
+	private static final int MAX_BYTES = 3 * 1024 * 1024;
 	private static final int MAX_REDIRECTS = 5;
 	private static final Timeout SOCKET_TIMEOUT = Timeout.ofSeconds(8);
 	private static final Duration TOTAL_TIME = Duration.ofSeconds(20);
@@ -128,6 +139,9 @@ public class WebPageReader {
 			} catch (IllegalArgumentException e) {
 				throw new IOException("Bad redirect", e);
 			}
+		}
+		if (REFUSALS.contains(status)) {
+			throw new RefusedException(status);
 		}
 		HttpEntity entity = response.getEntity();
 		if (status != 200 || entity == null) {
