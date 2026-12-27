@@ -1,24 +1,52 @@
 # CVanner
 
-CVanner compares a CV with a job offer. The goal is to show how well the two match, what the CV is missing for that job, and what the candidate should do to improve their chances of being accepted.
+CVanner compares a CV with a job offer and shows which of the offer's skills the CV is missing.
 
-> **Status:** early development. The backend can read a PDF CV, save candidates and jobs, and score how well their skills match. The site has a landing page and a page where a job seeker uploads a CV, pastes a whole job offer or a link to it, and sees the match.
+**Try it: [cvanner.vercel.app](https://cvanner.vercel.app)**. It's free and needs no account. The first visit after a quiet time can take up to half a minute, because the free servers sleep.
+
+![A check of a made-up CV: a 75% match, with first aid missing](../docs/result.png)
+
+## What it does
+
+- **Checks a CV against a job offer.** Upload a PDF and paste the offer, or a link to it. You get a score and see which skills are in the CV and which are missing.
+- **Marks up the offer.** Skills in the CV are green and missing ones are red.
+- **Knows over 13,000 skills** for many kinds of jobs, from forklifts to Java. It also finds common other ways to write them, so "Postgres" counts as "PostgreSQL".
+- **Lets you correct it.** Remove a skill that doesn't belong before the check.
+- **Deletes your data when you ask.** "Delete my data" removes every CV and result sent from that browser.
 
 ## How it works
 
-1. **Input.** The API takes a CV as a PDF, and a job with a title, a description and a list of required skills.
-2. **Extraction.** The backend pulls the text out of the PDF.
-3. **Parsing.** It finds the email, phone number, GitHub and LinkedIn links, and asks the skill service in `nlp/` for the skills. It knows over 13,000, for many kinds of jobs.
-4. **Matching.** The score is the percentage of the job's required skills that the candidate has.
-5. **Ranking.** Candidates who have been scored for a job can be listed from best match to worst.
+```mermaid
+flowchart LR
+  visitor([Visitor]) --> site[Site<br>Vercel]
+  site -- /api --> backend[Backend<br>Spring Boot on Railway]
+  backend --> nlp[Skill service<br>Python on Railway]
+  backend --> db[(MySQL<br>Railway)]
+```
 
-Not built yet:
+1. **Offer.** The backend opens the link, if there is one, and asks the skill service in `nlp/` which skills the text names. Nothing is saved yet.
+2. **CV.** The backend pulls the text out of the PDF and finds the email, phone number, GitHub and LinkedIn links, and skills.
+3. **Score.** The score is the percentage of the offer's skills that the CV names.
 
-- Returning the missing skills from the API (the screen works them out itself)
-- Advice on what to improve
-- Reading experience and education from the CV
-- Reliably matching two different wordings of the same skill
-- Telling required skills from nice-to-have ones
+The skill service runs on its own server. It sends no text to other companies and has no fee per request.
+
+## Privacy and safety
+
+- The PDF isn't kept. Each check saves the CV's text, the name, the contact details, the file name, and the offer's first line and skills.
+- Each CV gets a secret code that only its visitor's browser has. Without it, nobody else can use or delete the CV. The database holds only a hash of the code.
+- Lists of candidates and jobs are switched off online.
+- Uploads and links are limited for each visitor. Files and text are checked before they are used.
+- Job links can't reach private networks.
+- The site only runs its own scripts, which stops a script smuggled into a page.
+
+## What it can't do yet
+
+- Some of what it finds isn't a skill, and it misses some that are.
+- Two different wordings of the same skill, such as "stock control" and "inventory management", often don't match.
+- It doesn't tell required skills from nice-to-have ones.
+- It doesn't read experience or education, or advise on what to improve.
+- It can't read scanned CVs, or offers that need a login.
+- Without accounts, only the browser that sent a CV can delete it.
 
 ## Tech stack
 
@@ -28,6 +56,7 @@ Not built yet:
 - **Database:** MySQL
 - **PDF reading:** Apache PDFBox 3
 - **Job links:** Apache HttpClient 5 and jsoup
+- **Hosting:** Vercel for the site, Railway for the backend, the skill service and MySQL
 
 ## Run locally
 
@@ -89,7 +118,7 @@ Requires JDK 21 and a running MySQL server. Maven doesn't need installing, becau
 
 The API runs at http://localhost:8081. Tables are created on first start.
 
-To run the tests, use `.\mvnw.cmd test` from `backend/`. They need the database too.
+To run the tests, use `.\mvnw.cmd test` from `backend/`. They need the database too. The skill service has its own tests, described in [nlp/README.md](../nlp/README.md).
 
 ### Frontend
 
@@ -103,7 +132,7 @@ npm run dev
 
 Open http://localhost:5173. The landing page is at `/` and the matching page is at `/check.html`.
 
-In development, requests to `/api` are forwarded to the backend at http://localhost:8081, so call paths like `/api/jobs/find-skills` without a host. This applies only to `npm run dev`. A deployed site will need its own routing to the backend.
+In development, requests to `/api` are forwarded to the backend at http://localhost:8081, so call paths like `/api/jobs/find-skills` without a host. This applies only to `npm run dev`. Online, `frontend/vercel.json` sends them to the backend on Railway.
 
 Run these from `frontend/`:
 
@@ -116,7 +145,7 @@ Run these from `frontend/`:
 
 ## Put it online
 
-See [DEPLOY.md](../DEPLOY.md).
+The site is at [cvanner.vercel.app](https://cvanner.vercel.app). New code doesn't go online by itself: [DEPLOY.md](../DEPLOY.md) has the steps for the backend and the site.
 
 ## API
 
@@ -208,4 +237,8 @@ frontend/
   index.html          Landing page (static, no React)
   check.html          Shell for the matching page
   vite.config.js      Vite configuration
+  vercel.json         Sends /api to the online backend
+DEPLOY.md             How to put it online
+PRODUCT.md, DESIGN.md What CVanner is for, and how it looks
+start.ps1             Starts everything on your own computer
 ```
