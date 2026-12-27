@@ -1,0 +1,14 @@
+Ravi Sharma
+Car Mechanic
+ravi.sharma@example.com
+
+Experience
+Mechanic, Eastgate Garage, 2015 to 2026
+- [[Engine repair]] on petrol and diesel cars
+- [[Brake replacement]] and tyre changes
+- Used [[diagnostic equipment]] to find electrical faults
+- [[Vehicle inspections]] before the yearly test
+- Explained repairs to customers in plain words
+
+Skills
+[[Welding]], [[hand tools]], [[hybrid vehicles]], [[problem solving]]

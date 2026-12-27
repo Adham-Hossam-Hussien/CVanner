@@ -1,0 +1,13 @@
+Hospital Pharmacist
+Our hospital has 300 beds and a friendly canteen.
+
+You will
+- Review prescriptions and [[advise doctors]] on medicine
+- Lead [[clinical trials]] supplies
+- Keep up [[quality assurance]] in the pharmacy
+
+You need
+- A pharmacy degree
+- Knowledge of [[pharmacology]]
+- Strong [[attention to detail]]
+- [[Teamwork]]

@@ -17,14 +17,14 @@ Not built yet:
 - Returning the missing skills from the API (the screen works them out itself)
 - Advice on what to improve
 - Reading experience and education from the CV
-- Matching skills that are worded in a completely different way
+- Reliably matching two different wordings of the same skill
 - Telling required skills from nice-to-have ones
 
 ## Tech stack
 
 - **Frontend:** React 19, JavaScript, Vite 8, Oxlint
 - **Backend:** Java 21, Spring Boot 4.1, Spring Data JPA, Maven
-- **Skill service:** Python 3.12, FastAPI, spaCy, and the ESCO skill list
+- **Skill service:** Python 3.12, FastAPI, spaCy, a small language model (all-MiniLM-L6-v2), and the ESCO skill list
 - **Database:** MySQL
 - **PDF reading:** Apache PDFBox 3
 - **Job links:** Apache HttpClient 5 and jsoup

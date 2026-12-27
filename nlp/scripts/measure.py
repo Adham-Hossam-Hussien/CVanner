@@ -50,7 +50,7 @@ if __name__ == "__main__":
     from app.finder import SkillFinder
 
     finder = SkillFinder()
-    for group in ("tune", "held_out"):
+    for group in ("tune", "held_out", "fresh"):
         totals, details = measure(finder, group)
         print(
             f"{group}: found {totals['found']}/{totals['wanted']} ({totals['recall']:.0%}), "

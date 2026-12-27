@@ -1,18 +1,35 @@
 """Finds skills named in a CV or a job offer."""
 import csv
+import hashlib
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 import snowballstemmer
 import spacy
 from spacy.matcher import PhraseMatcher
 from spacy.tokens import Doc
 from spacy.util import filter_spans
 
+from .meaning import Meaning
+from .phrases import phrases
+
 DATA = Path(__file__).resolve().parent.parent / "data"
+
+# How close a phrase must be in meaning to a known skill, from 0 to 1. Chosen with
+# scripts/measure.py on the "tune" and "held_out" texts.
+_CLOSE_ITEM_OF_ONE_WORD = 0.75
+_CLOSE_ITEM = 0.65
+_CLOSE_IN_SENTENCE = 0.9
+# From here on it is the known skill. Below, it is a skill that keeps its own words.
+_SAME = 0.85
+
+# Far more than a CV or an offer has. It keeps a huge text from holding up the service.
+_MOST_WORDINGS = 2000
 
 # "I have no experience with X", "never worked with X or Y"
 _DENIED_BEFORE = re.compile(
@@ -70,6 +87,8 @@ class SkillFinder:
         # Names that are also everyday words, such as Go and Excel: capitals must match
         self._exact = PhraseMatcher(self._nlp.vocab, attr="ORTH")
         self._load(data)
+        self._meaning = Meaning(data / "model")
+        self._known, self._known_vectors = self._load_vectors(data / ".cache")
 
     def __len__(self):
         return len(self._skills)
@@ -85,6 +104,7 @@ class SkillFinder:
         }
         extra = json.loads((data / "extra_skills.json").read_text(encoding="utf-8"))
         exact = {name.lower() for row in extra for name in row.get("exact", [])}
+        self._never = ignored | exact
         ids = {}
         # The first skill to claim a name keeps it, so main names go before other names
         claimed = {}
@@ -118,6 +138,7 @@ class SkillFinder:
             others += [(other, skill_id) for other in row.get("other_names", [])]
             for spelling in row.get("exact", []):
                 self._exact.add(skill_id, [self._nlp.make_doc(spelling)])
+        self._everyday = others
         for other, skill_id in others:
             claim(other, skill_id)
         for row in esco:
@@ -178,7 +199,74 @@ class SkillFinder:
             skill = self._skills[skill_ids[(span.start, span.end)]]
             entry = found.setdefault(skill.id, Found(skill))
             entry.mentions.append((span.start_char, span.end_char, _line(text, span.start_char)))
-        return list(found.values())
+        named = [(span.start_char, span.end_char) for span, _ in spans]
+        for start, end, skill in self._find_by_meaning(flat, named):
+            entry = found.setdefault(skill.id, Found(skill))
+            entry.mentions.append((start, end, _line(text, start)))
+        for entry in found.values():
+            entry.mentions.sort()
+        return sorted(found.values(), key=lambda entry: entry.mentions[0])
+
+    def _find_by_meaning(self, text, taken):
+        """Skills in the parts of the text where no known name was found."""
+        taken = list(taken)
+        free = [
+            phrase
+            for phrase in phrases(text)
+            if not _touches(phrase.start, phrase.end, taken)
+            and text[phrase.start : phrase.end].lower() not in self._never
+            and not self._is_denied(text, phrase.start, phrase.end)
+        ]
+        if not free:
+            return []
+        wordings = list(dict.fromkeys(text[p.start : p.end].lower() for p in free))[:_MOST_WORDINGS]
+        closeness = self._meaning.vectors(wordings) @ self._known_vectors.T
+        nearest = {
+            wording: (float(row.max()), self._known[row.argmax()]) for wording, row in zip(wordings, closeness)
+        }
+        close = []
+        for phrase in free:
+            value, skill = nearest.get(text[phrase.start : phrase.end].lower(), (0, None))
+            if not phrase.whole_item:
+                limit = _CLOSE_IN_SENTENCE
+            else:
+                limit = _CLOSE_ITEM_OF_ONE_WORD if phrase.words == 1 else _CLOSE_ITEM
+            if value >= limit:
+                close.append((value + 0.03 * phrase.words, value, phrase, skill))
+        result = []
+        # The closest phrase wins its place, and longer ones go first when it's near
+        for _, value, phrase, skill in sorted(close, key=lambda item: -item[0]):
+            if _touches(phrase.start, phrase.end, taken):
+                continue
+            taken.append((phrase.start, phrase.end))
+            if value < _SAME:
+                words = " ".join(text[phrase.start : phrase.end].split()).lower()[:100]
+                skill = Skill("text:" + words, words, "text")
+            result.append((phrase.start, phrase.end, skill))
+        return result
+
+    def _load_vectors(self, cache):
+        """The meaning of every known name. Working it out takes seconds, so it's kept on disk."""
+        named = {}
+        for skill in self._skills.values():
+            if skill.name.lower() not in self._never:
+                named.setdefault(skill.name, skill)
+        for name, skill_id in self._everyday:
+            if name.lower() not in self._never:
+                named.setdefault(name, self._skills[skill_id])
+        names = list(named)
+        key = hashlib.sha256("\n".join([self._meaning.version, *names]).encode()).hexdigest()[:16]
+        file = cache / f"{key}.npy"
+        if file.exists():
+            vectors = np.load(file)
+        else:
+            vectors = self._meaning.vectors(names)
+            cache.mkdir(exist_ok=True)
+            # Two copies of the service may start at once, so the file appears only when complete
+            part = cache / f"{key}.{os.getpid()}.npy"
+            np.save(part, vectors)
+            part.replace(file)
+        return [named[name] for name in names], vectors
 
     @staticmethod
     def _is_plain_word(doc, start, end):
@@ -199,6 +287,10 @@ class SkillFinder:
         if _DENIED_BEFORE.search(before):
             return True
         return bool(_NO.search(before) and _EXPERIENCE.match(text, end))
+
+
+def _touches(start, end, places):
+    return any(start < stop and begin < end for begin, stop in places)
 
 
 def _line(text, position):

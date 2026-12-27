@@ -1,0 +1,13 @@
+Vehicle Technician
+We look after 80 delivery vans.
+
+The work
+- [[Vehicle maintenance]] and [[repairs]]
+- [[Fault diagnosis]] with a laptop
+- Order spare parts
+
+What you bring
+- A [[driving licence]]
+- Experience with [[diesel engines]]
+- [[Air conditioning systems]] knowledge
+- Good [[time management]]

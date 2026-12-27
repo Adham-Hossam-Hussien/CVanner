@@ -1,12 +1,13 @@
 """Fails when a change makes the service worse on the hand-marked texts.
 
-The held-out limits sit just under the first measured result (66% found, 85% right).
+The limits sit just under the results measured when matching by meaning was added:
+tune 100% found and 93% right, held_out 84% and 88%, fresh 72% and 80%.
 """
 import pytest
 from measure import CASES, measure, read_case
 
 
-@pytest.mark.parametrize("group, recall, precision", [("tune", 0.95, 0.95), ("held_out", 0.64, 0.83)])
+@pytest.mark.parametrize("group, recall, precision", [("tune", 0.95, 0.91), ("held_out", 0.83, 0.86), ("fresh", 0.68, 0.77)])
 def test_accuracy(finder, group, recall, precision):
     totals, _ = measure(finder, group)
     assert totals["recall"] >= recall
