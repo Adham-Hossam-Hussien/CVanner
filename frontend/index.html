@@ -123,7 +123,7 @@
           <h2 class="display" id="paste">Try it with a job offer</h2>
           <div class="tool on-paper">
         <div class="paste-text">
-          <label for="offer-text">Paste a job offer, or a link to one. Nothing is sent from this page.</label>
+          <label for="offer-text">Paste a job offer, or a link to one. CVanner reads the text to find its skills and doesn't save it.</label>
           <textarea id="offer-text" rows="9" spellcheck="false">
 Junior web developer
 
@@ -137,11 +137,9 @@ Experience with Figma is a plus.</textarea>
         </div>
         <div class="paste-skills">
           <p id="offer-count" role="status">Skills CVanner can check</p>
-          <div id="known-skills">
-          <!-- skills -->
-          </div>
+          <ul id="offer-skills"></ul>
           <p class="hint">
-            CVanner knows these %SKILL_COUNT% skills today. Anything else in the offer isn't counted.
+            CVanner knows thousands of skills for many kinds of jobs, but not all of them. A skill it doesn't know isn't counted. This service uses the ESCO classification of the European Commission, with CVanner's own additions.
           </p>
         </div>
           </div>
@@ -183,7 +181,7 @@ Experience with Figma is a plus.</textarea>
         <dl class="labels">
           <div>
             <dt class="match"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" /></svg>In your CV</dt>
-            <dd>The skill's name appears in the text of your CV.</dd>
+            <dd>The skill's name, or another common way to write it, appears in the text of your CV.</dd>
           </div>
           <div>
             <dt class="missing"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /></svg>Missing</dt>
@@ -191,7 +189,7 @@ Experience with Figma is a plus.</textarea>
           </div>
           <div>
             <dt><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" /></svg>Not counted</dt>
-            <dd>CVanner knows %SKILL_COUNT% skills. Others in the offer, such as Figma, don't affect your score.</dd>
+            <dd>CVanner doesn't know every skill. Any it doesn't find in the offer don't affect your score.</dd>
           </div>
         </dl>
       </section>
@@ -208,7 +206,7 @@ Experience with Figma is a plus.</textarea>
           <details>
             <summary><h3>Why is a skill missing when it's in my CV?</h3><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg></summary>
             <p>
-              The name has to match. CVanner finds &ldquo;Node.js&rdquo; but not &ldquo;NodeJS&rdquo;, and &ldquo;PostgreSQL&rdquo; but not &ldquo;Postgres&rdquo;. Capital letters don't matter.
+              CVanner looks for the skill's name and common ways to write it, so &ldquo;Postgres&rdquo; counts as &ldquo;PostgreSQL&rdquo;. It can miss a skill you describe in other words. If that happens, write the name the way the job offer does.
             </p>
           </details>
           <details>

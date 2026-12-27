@@ -1,8 +1,11 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { checkMatch, readJobLink } from './api.js'
+import { checkMatch, findSkills, readJobLink } from './api.js'
 import FileField from './FileField.jsx'
 import Result from './Result.jsx'
-import { KNOWN_SKILLS, findSkills, includesSkill, linkIn } from './skills.js'
+import { labelOf, linkIn } from './skills.js'
+
+// How long to wait after the last key before looking for skills in the offer
+const PAUSE = 500
 
 const MAX_FILE_SIZE = 1024 * 1024
 
@@ -24,15 +27,15 @@ function fileProblem(file) {
   return null
 }
 
-function validate({ name, file, offer, skills }) {
+function validate({ name, file, offer, named, skills }) {
   const errors = {}
   const cv = fileProblem(file)
   if (cv) errors.cv = cv
   if (!name.trim()) errors.name = 'Enter your name.'
   if (!offer.trim()) {
     errors.offer = 'Paste the job offer or a link to it.'
-  } else if (findSkills(offer).length === 0) {
-    errors.offer = `This offer doesn't name any of the ${KNOWN_SKILLS.length} skills CVanner knows, so there's nothing to check yet.`
+  } else if (named.length === 0) {
+    errors.offer = "CVanner didn't find any skills it knows in this offer, so there's nothing to check yet."
   } else if (skills.length === 0) {
     errors.offer = 'You removed every skill. Paste the offer again to bring them back.'
   }
@@ -64,6 +67,8 @@ export default function App() {
   const [name, setName] = useState('')
   const [file, setFile] = useState(null)
   const [offer, setOffer] = useState(handedOver)
+  // The skills the backend found, and the offer it found them in
+  const [named, setNamed] = useState({ offer: '', skills: [] })
   const [removed, setRemoved] = useState([])
   const [errors, setErrors] = useState({})
   const [checking, setChecking] = useState(false)
@@ -78,7 +83,9 @@ export default function App() {
   const openingNow = useRef(0)
 
   const link = linkIn(offer)
-  const skills = link ? [] : findSkills(offer).filter((skill) => !includesSkill(removed, skill))
+  const reading = !link && offer.trim() !== '' && named.offer !== offer
+  const withoutRemoved = (found) => found.filter((skill) => !removed.includes(skill.name))
+  const skills = link || reading ? [] : withoutRemoved(named.skills)
 
   // Coming back from a result, start at the field that needs changing
   useEffect(() => {
@@ -90,6 +97,24 @@ export default function App() {
   useEffect(() => {
     if (failure) failureRef.current.focus()
   }, [failure])
+
+  // Look for skills once the typing stops. A newer text drops the answer to an older one.
+  useEffect(() => {
+    if (!reading) return
+    let current = true
+    const start = setTimeout(async () => {
+      try {
+        const found = await findSkills(offer)
+        if (current) setNamed({ offer, skills: found })
+      } catch (error) {
+        if (current) setNamed({ offer, skills: [], problem: error.message })
+      }
+    }, PAUSE)
+    return () => {
+      current = false
+      clearTimeout(start)
+    }
+  }, [offer, reading])
 
   function changeOffer(text) {
     openingNow.current += 1
@@ -151,9 +176,23 @@ export default function App() {
       openLink(link)
       return
     }
-    const problems = validate({ name, file, offer, skills })
-    setErrors(problems)
     setFailure(null)
+    let found = named
+    if (offer.trim() && (reading || named.problem)) {
+      setChecking(true)
+      try {
+        found = { offer, skills: await findSkills(offer) }
+        setNamed(found)
+      } catch (error) {
+        setFailure(error.message)
+        return
+      } finally {
+        setChecking(false)
+      }
+    }
+    const wanted = withoutRemoved(found.skills)
+    const problems = validate({ name, file, offer, named: found.skills, skills: wanted })
+    setErrors(problems)
     const [firstProblem] = Object.keys(problems)
     if (firstProblem) {
       document.getElementById(firstProblem).focus()
@@ -167,7 +206,7 @@ export default function App() {
           name: name.trim(),
           file,
           title: titleOf(offer),
-          skills,
+          skills: wanted,
         }),
       )
     } catch (error) {
@@ -185,9 +224,11 @@ export default function App() {
     setResult(null)
   }
 
-  let offerStatus = `CVanner picks out the ${KNOWN_SKILLS.length} skills it knows.`
+  let offerStatus = 'CVanner picks out the skills it knows.'
   if (opening) offerStatus = 'Opening the link…'
   else if (link) offerStatus = "That's a link. CVanner has to open it to read the offer."
+  else if (reading) offerStatus = 'Looking for skills…'
+  else if (offer.trim() && named.problem) offerStatus = named.problem
   else if (skills.length > 0) {
     offerStatus = `${skills.length} ${skills.length === 1 ? 'skill' : 'skills'} to check`
   }
@@ -287,14 +328,14 @@ export default function App() {
                     {skills.length > 0 && (
                       <ul>
                         {skills.map((skill) => (
-                          <li key={skill}>
-                            {skill}
+                          <li key={skill.name}>
+                            {labelOf(skill)}
                             <button
                               type="button"
-                              aria-label={`Don't check ${skill}`}
+                              aria-label={`Don't check ${labelOf(skill)}`}
                               onClick={() => {
                                 edited('offer')
-                                setRemoved((current) => [...current, skill])
+                                setRemoved((current) => [...current, skill.name])
                                 offerRef.current.focus({ preventScroll: true })
                               }}
                             >

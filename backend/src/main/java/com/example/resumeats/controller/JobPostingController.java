@@ -16,12 +16,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.resumeats.Entity.JobPosting;
+import com.example.resumeats.dto.FindSkillsRequest;
+import com.example.resumeats.dto.FoundSkill;
 import com.example.resumeats.dto.JobLinkRequest;
 import com.example.resumeats.dto.JobLinkResponse;
 import com.example.resumeats.dto.JobPostingRequest;
 import com.example.resumeats.service.JobLinkRateLimiter;
 import com.example.resumeats.service.JobLinkService;
 import com.example.resumeats.service.JobPostingService;
+import com.example.resumeats.service.ResumeSkillsExtractionService;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -32,12 +35,14 @@ public class JobPostingController {
 	private final JobPostingService jobPostingService;
 	private final JobLinkService jobLinkService;
 	private final JobLinkRateLimiter jobLinkRateLimiter;
+	private final ResumeSkillsExtractionService skillsExtractionService;
 
 	public JobPostingController(JobPostingService jobPostingService, JobLinkService jobLinkService,
-			JobLinkRateLimiter jobLinkRateLimiter) {
+			JobLinkRateLimiter jobLinkRateLimiter, ResumeSkillsExtractionService skillsExtractionService) {
 		this.jobPostingService = jobPostingService;
 		this.jobLinkService = jobLinkService;
 		this.jobLinkRateLimiter = jobLinkRateLimiter;
+		this.skillsExtractionService = skillsExtractionService;
 	}
 	
 	@PostMapping()
@@ -56,6 +61,12 @@ public class JobPostingController {
 	public ResponseEntity<JobLinkResponse> readLink(@RequestBody JobLinkRequest request, HttpServletRequest visitor) {
 		jobLinkRateLimiter.count(visitor.getRemoteAddr());
 		return ResponseEntity.ok(new JobLinkResponse(jobLinkService.readOffer(request.url())));
+	}
+
+	// Returns the skills a job offer names. Nothing is saved.
+	@PostMapping("/find-skills")
+	public ResponseEntity<List<FoundSkill>> findSkills(@RequestBody FindSkillsRequest request) {
+		return ResponseEntity.ok(skillsExtractionService.findOfferSkills(request.text()));
 	}
 
 	@GetMapping("/page")

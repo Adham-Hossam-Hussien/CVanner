@@ -24,7 +24,7 @@ class ReadLinkRateLimitTests {
 
 	private final JobLinkService links = mock(JobLinkService.class);
 	private final MockMvc mvc = MockMvcBuilders
-			.standaloneSetup(new JobPostingController(null, links, new JobLinkRateLimiter(2)))
+			.standaloneSetup(new JobPostingController(null, links, new JobLinkRateLimiter(2), null))
 			.setControllerAdvice(new GlobalExceptionHandler())
 			.build();
 

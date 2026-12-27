@@ -1,24 +1,55 @@
-// Finds the skills named in a pasted job offer. Nothing is sent from this page.
+// Shows the skills named in a pasted job offer. The backend finds them and saves nothing.
 // A link is opened by the backend, once the matching page asks for it.
-import { findSkills, linkIn } from './skills.js'
+import { findSkills } from './api.js'
+import { labelOf, linkIn } from './skills.js'
+
+const PAUSE = 500
 
 const text = document.getElementById('offer-text')
 const count = document.getElementById('offer-count')
+const list = document.getElementById('offer-skills')
 const next = document.getElementById('offer-next')
-const items = [...document.querySelectorAll('#known-skills li')]
+let waiting
+// Only the answer to the newest text is shown
+let turn = 0
+
+function show(message, skills = []) {
+  count.textContent = message
+  next.textContent =
+    skills.length > 0
+      ? `Check my CV for ${skills.length} ${skills.length === 1 ? 'skill' : 'skills'}`
+      : 'Check my CV'
+  list.replaceChildren(
+    ...skills.map((skill) => {
+      const item = document.createElement('li')
+      item.textContent = labelOf(skill)
+      return item
+    }),
+  )
+}
+
+async function look() {
+  const mine = ++turn
+  try {
+    const skills = await findSkills(text.value)
+    if (mine !== turn) return
+    const total = `${skills.length} ${skills.length === 1 ? 'skill' : 'skills'}`
+    if (skills.length > 0) show(`This offer names ${total} CVanner can check.`, skills)
+    else show("CVanner didn't find any skills it knows in this text.")
+  } catch (error) {
+    if (mine === turn) show(error.message)
+  }
+}
 
 function update() {
-  const link = linkIn(text.value)
-  const found = link ? [] : findSkills(text.value)
-  for (const item of items) item.classList.toggle('named', found.includes(item.dataset.skill))
-
-  const skills = `${found.length} ${found.length === 1 ? 'skill' : 'skills'}`
-  if (link) count.textContent = "That's a link. CVanner opens it on the next page."
-  else if (found.length > 0) count.textContent = `This offer names ${skills} CVanner can check.`
-  else if (text.value.trim()) count.textContent = "CVanner can't check any skills in this text yet."
-  else count.textContent = 'Paste an offer to see its skills.'
-
-  next.textContent = found.length > 0 ? `Check my CV for ${skills}` : 'Check my CV'
+  turn += 1
+  clearTimeout(waiting)
+  if (!text.value.trim()) show('Paste an offer to see its skills.')
+  else if (linkIn(text.value)) show("That's a link. CVanner opens it on the next page.")
+  else {
+    count.textContent = 'Looking for skills…'
+    waiting = setTimeout(look, PAUSE)
+  }
 }
 
 text.addEventListener('input', update)
@@ -29,4 +60,10 @@ document.getElementById('offer-clear').addEventListener('click', () => {
   update()
   text.focus()
 })
-update()
+
+// Look at the example only when someone scrolls to it
+new IntersectionObserver((entries, observer) => {
+  if (!entries[0].isIntersecting) return
+  observer.disconnect()
+  if (turn === 0) update()
+}).observe(text)
