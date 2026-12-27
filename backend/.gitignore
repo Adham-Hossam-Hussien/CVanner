@@ -1,4 +1,6 @@
 HELP.md
+# Holds the MySQL login
+local.properties
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

@@ -33,6 +33,26 @@ Not built yet:
 
 The commands below are for PowerShell. Start each block from the repository root.
 
+### Start everything
+
+Install these first: JDK 21, Python 3.12, Node.js 22.12 or later, and MySQL. Then create the database in MySQL:
+
+```sql
+CREATE DATABASE resume_ats;
+```
+
+Run this each time you want to use CVanner:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File start.ps1
+```
+
+The first run asks for your MySQL login and downloads what's missing, which takes a few minutes. The skill service, the backend and the site then open in three windows. Close the windows to stop them.
+
+Your login is saved in `backend/local.properties`, which Git ignores. If you typed it wrong, delete that file and run the command again.
+
+The sections below explain how to start each part by hand.
+
 ### Skill service
 
 The backend needs this running to read a CV or a job offer. See [nlp/README.md](../nlp/README.md) for the setup, then start it from `nlp/`:
@@ -53,7 +73,7 @@ Requires JDK 21 and a running MySQL server. Maven doesn't need installing, becau
    CREATE DATABASE resume_ats;
    ```
 
-2. Set your own MySQL login for this terminal. The password isn't stored in the project, so the backend can't connect without it:
+2. If you don't have `backend/local.properties` yet, set your own MySQL login for this terminal. The password isn't stored in the project, so the backend can't connect without it:
 
    ```powershell
    $env:SPRING_DATASOURCE_USERNAME = "your-mysql-user"
