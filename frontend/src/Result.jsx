@@ -22,7 +22,7 @@ function summary(found, total) {
   return `Your CV names ${found} of the ${total} skills we checked.`
 }
 
-export default function Result({ result, skills, offer, onNewCv, onNewOffer }) {
+export default function Result({ result, skills, offer, onNewCv, onNewOffer, children }) {
   const headingRef = useRef(null)
   const isFound = (skill) => result.found.includes(skill.name)
   const found = skills.filter(isFound)
@@ -128,6 +128,7 @@ export default function Result({ result, skills, offer, onNewCv, onNewOffer }) {
               Try another job offer
             </button>
           </div>
+          {children}
         </div>
       </div>
     </>

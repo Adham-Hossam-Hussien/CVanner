@@ -1,7 +1,9 @@
 package com.example.resumeats.controller;
 
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,6 +48,17 @@ public class MatchResultController {
 		return ResponseEntity.ok(ranking);
 	}
 	
+	@DeleteMapping("/candidates/{candidateId}")
+	public ResponseEntity<Map<String, String>> deleteCv(
+	        @PathVariable Long candidateId,
+	        @RequestHeader(name = "X-CV-Code", required = false) String cvCode) {
+
+	    if (!matchScoringService.deleteCv(candidateId, cvCode)) {
+	        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "CV not found"));
+	    }
+	    return ResponseEntity.noContent().build();
+	}
+
 	@DeleteMapping("/{matchId}")
 	public ResponseEntity<Void> deleteCheck(
 	        @PathVariable Long matchId,
