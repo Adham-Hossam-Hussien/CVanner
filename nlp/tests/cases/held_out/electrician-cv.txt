@@ -1,0 +1,15 @@
+Omar Haddad
+Electrician
+omar.haddad@example.com
+
+Experience
+Electrician, Voltline Services, 2017 to 2026
+- [[Electrical installation]] in houses and shops
+- Read [[wiring diagrams]] and fitted fuse boxes
+- [[Fault finding]] on lights, sockets and motors
+- [[Preventive maintenance]] for two factories
+
+Skills
+[[Soldering]], [[PLC]] programming, [[power tools]], [[health and safety]]
+
+I have never worked with {{welding}}.

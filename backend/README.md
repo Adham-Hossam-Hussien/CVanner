@@ -8,7 +8,7 @@ CVanner compares a CV with a job offer. The goal is to show how well the two mat
 
 1. **Input.** The API takes a CV as a PDF, and a job with a title, a description and a list of required skills.
 2. **Extraction.** The backend pulls the text out of the PDF.
-3. **Parsing.** It finds the email, phone number, GitHub and LinkedIn links, and any skills from a fixed list of 26, such as Java, Docker and React.
+3. **Parsing.** It finds the email, phone number, GitHub and LinkedIn links, and asks the skill service in `nlp/` for the skills. It knows over 13,000, for many kinds of jobs.
 4. **Matching.** The score is the percentage of the job's required skills that the candidate has.
 5. **Ranking.** Candidates who have been scored for a job can be listed from best match to worst.
 
@@ -17,13 +17,14 @@ Not built yet:
 - Returning the missing skills from the API (the screen works them out itself)
 - Advice on what to improve
 - Reading experience and education from the CV
-- Checking skills outside the fixed list of 26
-- Picking out required skills from a job description in the API (the screen does it in the browser and sends only the skills)
+- Reliably matching two different wordings of the same skill
+- Telling required skills from nice-to-have ones
 
 ## Tech stack
 
 - **Frontend:** React 19, JavaScript, Vite 8, Oxlint
 - **Backend:** Java 21, Spring Boot 4.1, Spring Data JPA, Maven
+- **Skill service:** Python 3.12, FastAPI, spaCy, a small language model (all-MiniLM-L6-v2), and the ESCO skill list
 - **Database:** MySQL
 - **PDF reading:** Apache PDFBox 3
 - **Job links:** Apache HttpClient 5 and jsoup
@@ -31,6 +32,16 @@ Not built yet:
 ## Run locally
 
 The commands below are for PowerShell. Start each block from the repository root.
+
+### Skill service
+
+The backend needs this running to read a CV or a job offer. See [nlp/README.md](../nlp/README.md) for the setup, then start it from `nlp/`:
+
+```powershell
+.\.venv\Scripts\uvicorn app.main:app --port 8090
+```
+
+To run it at another address, set `SKILL_SERVICE_URL` for the backend.
 
 ### Backend
 
@@ -42,7 +53,7 @@ Requires JDK 21 and a running MySQL server. Maven doesn't need installing, becau
    CREATE DATABASE resume_ats;
    ```
 
-2. Set your own MySQL login for this terminal. These values override the ones in `application.properties`:
+2. Set your own MySQL login for this terminal. The password isn't stored in the project, so the backend can't connect without it:
 
    ```powershell
    $env:SPRING_DATASOURCE_USERNAME = "your-mysql-user"
@@ -112,11 +123,18 @@ Send the PDF as form data in a field called `file`.
 | --- | --- | --- |
 | POST | `/api/jobs` | Create a job from JSON: `title`, `description`, `requiredSkillNames` |
 | POST | `/api/jobs/read-link` | Return the text of the job offer at a link, from JSON: `url`. Nothing is saved |
+| POST | `/api/jobs/find-skills` | Return the skills named in `text`, without saving anything |
 | GET | `/api/jobs/page?title=` | Search jobs by title, in pages |
 
 `read-link` opens only public `http` and `https` addresses on their normal ports. Addresses on this machine or a private network are refused, also after a redirect. It can't read pages that need a login or build the offer with JavaScript.
 
 One visitor can open 10 links per minute, and gets a `429` with a `Retry-After` header after that. Change the number with `job-link.max-per-minute` in `application.properties`. Visitors are told apart by IP address, and the counts are kept in memory by each server. If the site runs behind a proxy, set `server.forward-headers-strategy=native` so the backend sees the visitor's address instead of the proxy's. Without it, all visitors share one limit.
+
+### Skills
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET | `/api/skills/all` | List the names of all known skills |
 
 ### Matches
 
@@ -142,6 +160,7 @@ backend/
     exception/        Error handling
   src/main/resources/ Configuration
   src/test/           Tests
+nlp/                  Python service that finds skills
 frontend/
   public/             Static files served as they are
   src/                React app and styles

@@ -36,6 +36,11 @@ public class GlobalExceptionHandler {
 				.body(Map.of("error", ex.getMessage()));
 	}
 
+	@ExceptionHandler(SkillServiceUnavailableException.class)
+	public ResponseEntity<Map<String, String>> handleSkillServiceUnavailable(SkillServiceUnavailableException ex) {
+		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", ex.getMessage()));
+	}
+
 	@ExceptionHandler(IllegalArgumentException.class)
 	public ResponseEntity<Map<String, String>> handleIllegalArgument(
 	        IllegalArgumentException ex) {

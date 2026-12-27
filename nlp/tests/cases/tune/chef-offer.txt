@@ -1,0 +1,11 @@
+Head Chef
+A small hotel by the sea with a restaurant for 50 guests.
+
+Tasks
+- [[Menu planning]] for each season
+- [[Food preparation]] and [[cooking]]
+- Keep [[food hygiene]] at the highest level
+- [[Staff training]]
+- [[Cost control]]
+
+You are good at [[leadership]] and stay calm when it gets busy. Rooms for staff are available.

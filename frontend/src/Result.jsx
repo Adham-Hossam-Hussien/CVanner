@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { includesSkill, splitBySkill } from './skills.js'
+import { labelOf, splitBySkill } from './skills.js'
 
 const Found = () => (
   <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -24,7 +24,7 @@ function summary(found, total) {
 
 export default function Result({ result, skills, offer, onNewCv, onNewOffer }) {
   const headingRef = useRef(null)
-  const isFound = (skill) => includesSkill(result.found, skill)
+  const isFound = (skill) => result.found.includes(skill.name)
   const found = skills.filter(isFound)
   const missing = skills.filter((skill) => !isFound(skill))
 
@@ -44,7 +44,7 @@ export default function Result({ result, skills, offer, onNewCv, onNewOffer }) {
             <p>{summary(found.length, skills.length)}</p>
             <div className="meter" aria-hidden="true">
               {[...found, ...missing].map((skill, index) => (
-                <span key={skill} data-found={isFound(skill)} style={{ '--i': Math.min(index, 12) }} />
+                <span key={skill.name} data-found={isFound(skill)} style={{ '--i': Math.min(index, 12) }} />
               ))}
             </div>
           </div>
@@ -59,15 +59,15 @@ export default function Result({ result, skills, offer, onNewCv, onNewOffer }) {
                 <h2 id="missing">Missing from your CV</h2>
                 <ul className="missing-list">
                   {missing.map((skill) => (
-                    <li key={skill}>
+                    <li key={skill.name}>
                       <Missing />
-                      {skill}
+                      {labelOf(skill)}
                     </li>
                   ))}
                 </ul>
                 <p className="advice">
                   If you have {missing.length === 1 ? 'this skill' : 'any of these'}, write the
-                  name in your CV exactly as it&apos;s shown here.
+                  name in your CV as it&apos;s shown here.
                 </p>
               </section>
             ) : (
@@ -84,9 +84,9 @@ export default function Result({ result, skills, offer, onNewCv, onNewOffer }) {
                 <h2 id="found">In your CV</h2>
                 <ul className="found-list">
                   {found.map((skill) => (
-                    <li key={skill}>
+                    <li key={skill.name}>
                       <Found />
-                      <span className="mark match">{skill}</span>
+                      <span className="mark match">{labelOf(skill)}</span>
                     </li>
                   ))}
                 </ul>
@@ -97,11 +97,11 @@ export default function Result({ result, skills, offer, onNewCv, onNewOffer }) {
           <section className="panel" aria-labelledby="marked">
             <h2 id="marked">The job offer, marked up</h2>
             <div className="marked-offer" role="region" aria-labelledby="marked" tabIndex={0}>
-              {splitBySkill(offer.trim(), skills).map((part, index) => {
-                if (index % 2 === 0) return part
+              {splitBySkill(offer.trim(), skills).map(({ text, skill }, index) => {
+                if (!skill) return text
                 return (
-                  <span key={index} className={isFound(part) ? 'mark match' : 'mark missing'}>
-                    {part}
+                  <span key={index} className={isFound(skill) ? 'mark match' : 'mark missing'}>
+                    {text}
                   </span>
                 )
               })}

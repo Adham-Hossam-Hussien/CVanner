@@ -4,6 +4,9 @@ const UNREACHABLE = "Couldn't reach the CVanner server. Check that it's running,
 const MESSAGES = {
   'Resume text cannot be empty':
     "We couldn't find any text in this PDF. It may be a scan. Export your CV as a PDF from the program you wrote it in, then try again.",
+  'Skill service is not available':
+    "CVanner can't look for skills right now. Try again in a few minutes.",
+  'Text is too long': 'This text is too long to check. Remove what you don\'t need, then try again.',
   'PDF file is empty': 'This PDF is empty. Choose another file.',
   'Job link is not valid': "This link can't be opened. Check it, or paste the text of the offer instead.",
   'Job link could not be opened':
@@ -40,6 +43,15 @@ export async function readJobLink(url) {
   return offer.text
 }
 
+// The skills a job offer names, as { name, words }. Nothing is saved.
+export function findSkills(text) {
+  return post(
+    '/api/jobs/find-skills',
+    { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) },
+    "CVanner couldn't look for skills in this offer. Try again.",
+  )
+}
+
 export async function checkMatch({ name, file, title, skills }) {
   const form = new FormData()
   form.append('file', file)
@@ -54,7 +66,7 @@ export async function checkMatch({ name, file, title, skills }) {
     '/api/jobs',
     {
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, description: '', requiredSkillNames: skills }),
+      body: JSON.stringify({ title, description: '', requiredSkillNames: skills.map((skill) => skill.name) }),
     },
     "Your CV was read, but the job couldn't be saved. Try again.",
   )

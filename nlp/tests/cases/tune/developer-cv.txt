@@ -1,0 +1,16 @@
+Sam Taylor
+Full Stack Developer
+sam.taylor@example.com   github.com/samtaylor-example
+
+Skills
+[[JavaScript]], [[TypeScript]], [[ReactJS]], [[Node]], [[HTML5]], [[CSS3]], [[Postgres]], [[K8s]], [[C#]], [[CI/CD]]
+
+Experience
+Developer, Pixel Barn, 2022 to 2026
+- Built [[REST APIs]] with [[Spring Boot]] and [[Java]]
+- Wrote [[unit tests]] with [[JUnit]]
+- Moved the shop to [[AWS]] using [[Terraform]]
+- Used [[Git]] for every project
+- Worked in a [[Scrum]] team
+
+No experience with {{Docker}} yet, but I go through tutorials and read about it. I also react quickly to problems.

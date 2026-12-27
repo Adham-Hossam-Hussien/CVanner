@@ -1,0 +1,1143 @@
+[
+ {
+  "name": "JavaScript",
+  "other_names": [
+   "JS",
+   "ECMAScript",
+   "ES6",
+   "Java Script"
+  ]
+ },
+ {
+  "name": "TypeScript"
+ },
+ {
+  "name": "Java",
+  "other_names": [
+   "Core Java",
+   "Java SE",
+   "Java EE"
+  ]
+ },
+ {
+  "name": "Python",
+  "other_names": [
+   "Python3"
+  ]
+ },
+ {
+  "name": "C++",
+  "other_names": [
+   "CPP"
+  ]
+ },
+ {
+  "name": "C#",
+  "other_names": [
+   "CSharp",
+   "C Sharp"
+  ]
+ },
+ {
+  "name": "C",
+  "exact": [
+   "C"
+  ]
+ },
+ {
+  "name": "R",
+  "exact": [
+   "R"
+  ]
+ },
+ {
+  "name": "Go",
+  "other_names": [
+   "Golang"
+  ],
+  "exact": [
+   "Go"
+  ]
+ },
+ {
+  "name": "Rust",
+  "exact": [
+   "Rust"
+  ]
+ },
+ {
+  "name": "Swift",
+  "exact": [
+   "Swift"
+  ]
+ },
+ {
+  "name": "Kotlin"
+ },
+ {
+  "name": "PHP"
+ },
+ {
+  "name": "Ruby"
+ },
+ {
+  "name": "Ruby on Rails"
+ },
+ {
+  "name": "Scala"
+ },
+ {
+  "name": "Dart"
+ },
+ {
+  "name": "MATLAB"
+ },
+ {
+  "name": "Perl"
+ },
+ {
+  "name": "Bash",
+  "other_names": [
+   "shell scripting",
+   "Bash scripting"
+  ]
+ },
+ {
+  "name": "PowerShell"
+ },
+ {
+  "name": "HTML",
+  "other_names": [
+   "HTML5"
+  ]
+ },
+ {
+  "name": "CSS",
+  "other_names": [
+   "CSS3"
+  ]
+ },
+ {
+  "name": "Sass",
+  "other_names": [
+   "SCSS"
+  ]
+ },
+ {
+  "name": "Tailwind CSS",
+  "other_names": [
+   "TailwindCSS",
+   "Tailwind"
+  ]
+ },
+ {
+  "name": "Bootstrap",
+  "exact": [
+   "Bootstrap"
+  ]
+ },
+ {
+  "name": "React",
+  "other_names": [
+   "ReactJS",
+   "React.js"
+  ],
+  "exact": [
+   "React"
+  ]
+ },
+ {
+  "name": "React Native"
+ },
+ {
+  "name": "Angular",
+  "other_names": [
+   "AngularJS"
+  ],
+  "exact": [
+   "Angular"
+  ]
+ },
+ {
+  "name": "Vue.js",
+  "other_names": [
+   "VueJS",
+   "Vue"
+  ]
+ },
+ {
+  "name": "Svelte",
+  "exact": [
+   "Svelte"
+  ]
+ },
+ {
+  "name": "Next.js",
+  "other_names": [
+   "NextJS"
+  ]
+ },
+ {
+  "name": "jQuery"
+ },
+ {
+  "name": "Redux"
+ },
+ {
+  "name": "Node.js",
+  "other_names": [
+   "NodeJS"
+  ],
+  "exact": [
+   "Node"
+  ]
+ },
+ {
+  "name": "Express.js",
+  "other_names": [
+   "ExpressJS"
+  ]
+ },
+ {
+  "name": "NestJS",
+  "other_names": [
+   "Nest.js"
+  ]
+ },
+ {
+  "name": "Django"
+ },
+ {
+  "name": "Flask",
+  "exact": [
+   "Flask"
+  ]
+ },
+ {
+  "name": "FastAPI"
+ },
+ {
+  "name": "Laravel"
+ },
+ {
+  "name": ".NET",
+  "other_names": [
+   "dotnet",
+   ".NET Core",
+   "ASP.NET"
+  ]
+ },
+ {
+  "name": "Spring Boot",
+  "other_names": [
+   "SpringBoot"
+  ]
+ },
+ {
+  "name": "Spring Framework",
+  "other_names": [
+   "Spring MVC"
+  ]
+ },
+ {
+  "name": "Spring Data JPA"
+ },
+ {
+  "name": "JPA",
+  "other_names": [
+   "Java Persistence API"
+  ]
+ },
+ {
+  "name": "Hibernate",
+  "exact": [
+   "Hibernate"
+  ]
+ },
+ {
+  "name": "REST API",
+  "other_names": [
+   "RESTful API",
+   "REST web services",
+   "RESTful services",
+   "RESTful web services"
+  ]
+ },
+ {
+  "name": "GraphQL"
+ },
+ {
+  "name": "Microservices",
+  "other_names": [
+   "microservice architecture",
+   "microservices architecture"
+  ]
+ },
+ {
+  "name": "SQL"
+ },
+ {
+  "name": "MySQL"
+ },
+ {
+  "name": "PostgreSQL",
+  "other_names": [
+   "Postgres"
+  ]
+ },
+ {
+  "name": "MongoDB"
+ },
+ {
+  "name": "Redis"
+ },
+ {
+  "name": "SQLite"
+ },
+ {
+  "name": "Microsoft SQL Server",
+  "other_names": [
+   "SQL Server",
+   "MSSQL",
+   "T-SQL"
+  ]
+ },
+ {
+  "name": "Oracle Database",
+  "other_names": [
+   "Oracle DB"
+  ]
+ },
+ {
+  "name": "Elasticsearch"
+ },
+ {
+  "name": "Apache Kafka",
+  "other_names": [
+   "Kafka"
+  ]
+ },
+ {
+  "name": "RabbitMQ"
+ },
+ {
+  "name": "Apache Spark",
+  "other_names": [
+   "PySpark"
+  ]
+ },
+ {
+  "name": "Snowflake",
+  "exact": [
+   "Snowflake"
+  ]
+ },
+ {
+  "name": "Machine learning"
+ },
+ {
+  "name": "Deep learning"
+ },
+ {
+  "name": "Natural language processing",
+  "other_names": [
+   "NLP"
+  ]
+ },
+ {
+  "name": "Data analysis",
+  "other_names": [
+   "data analytics"
+  ]
+ },
+ {
+  "name": "Pandas",
+  "exact": [
+   "Pandas"
+  ]
+ },
+ {
+  "name": "NumPy"
+ },
+ {
+  "name": "TensorFlow"
+ },
+ {
+  "name": "PyTorch"
+ },
+ {
+  "name": "scikit-learn",
+  "other_names": [
+   "sklearn"
+  ]
+ },
+ {
+  "name": "Power BI",
+  "other_names": [
+   "PowerBI"
+  ]
+ },
+ {
+  "name": "Tableau",
+  "exact": [
+   "Tableau"
+  ]
+ },
+ {
+  "name": "Looker"
+ },
+ {
+  "name": "Git"
+ },
+ {
+  "name": "GitHub"
+ },
+ {
+  "name": "GitLab"
+ },
+ {
+  "name": "Docker"
+ },
+ {
+  "name": "Kubernetes",
+  "other_names": [
+   "K8s"
+  ]
+ },
+ {
+  "name": "Terraform"
+ },
+ {
+  "name": "Ansible"
+ },
+ {
+  "name": "Jenkins"
+ },
+ {
+  "name": "GitHub Actions"
+ },
+ {
+  "name": "CI/CD",
+  "other_names": [
+   "continuous integration",
+   "continuous delivery",
+   "continuous deployment"
+  ]
+ },
+ {
+  "name": "AWS",
+  "other_names": [
+   "Amazon Web Services"
+  ]
+ },
+ {
+  "name": "Microsoft Azure",
+  "other_names": [
+   "Azure"
+  ]
+ },
+ {
+  "name": "Google Cloud",
+  "other_names": [
+   "GCP",
+   "Google Cloud Platform"
+  ]
+ },
+ {
+  "name": "Linux"
+ },
+ {
+  "name": "Maven",
+  "other_names": [
+   "Apache Maven"
+  ],
+  "exact": [
+   "Maven"
+  ]
+ },
+ {
+  "name": "Gradle"
+ },
+ {
+  "name": "Nginx"
+ },
+ {
+  "name": "JUnit",
+  "other_names": [
+   "JUnit 5",
+   "JUnit5"
+  ]
+ },
+ {
+  "name": "Mockito"
+ },
+ {
+  "name": "Selenium"
+ },
+ {
+  "name": "Cypress",
+  "exact": [
+   "Cypress"
+  ]
+ },
+ {
+  "name": "Playwright",
+  "exact": [
+   "Playwright"
+  ]
+ },
+ {
+  "name": "Jest",
+  "exact": [
+   "Jest"
+  ]
+ },
+ {
+  "name": "Unit testing",
+  "other_names": [
+   "unit test"
+  ]
+ },
+ {
+  "name": "Test automation",
+  "other_names": [
+   "automated testing"
+  ]
+ },
+ {
+  "name": "Scrum"
+ },
+ {
+  "name": "Kanban"
+ },
+ {
+  "name": "Jira"
+ },
+ {
+  "name": "Confluence",
+  "exact": [
+   "Confluence"
+  ]
+ },
+ {
+  "name": "DevOps"
+ },
+ {
+  "name": "Microsoft Office",
+  "other_names": [
+   "MS Office",
+   "Office 365",
+   "Microsoft 365"
+  ]
+ },
+ {
+  "name": "Microsoft Excel",
+  "other_names": [
+   "MS Excel",
+   "pivot tables"
+  ],
+  "exact": [
+   "Excel"
+  ]
+ },
+ {
+  "name": "Microsoft Word",
+  "other_names": [
+   "MS Word"
+  ]
+ },
+ {
+  "name": "Microsoft PowerPoint",
+  "exact": [
+   "PowerPoint"
+  ]
+ },
+ {
+  "name": "Microsoft Outlook",
+  "exact": [
+   "Outlook"
+  ]
+ },
+ {
+  "name": "Microsoft Access",
+  "other_names": [
+   "MS Access"
+  ]
+ },
+ {
+  "name": "Google Workspace",
+  "other_names": [
+   "G Suite",
+   "Google Docs",
+   "Google Sheets"
+  ]
+ },
+ {
+  "name": "Google Classroom"
+ },
+ {
+  "name": "Google Analytics"
+ },
+ {
+  "name": "Google Ads"
+ },
+ {
+  "name": "SAP"
+ },
+ {
+  "name": "QuickBooks",
+  "other_names": [
+   "Quick Books"
+  ]
+ },
+ {
+  "name": "Xero"
+ },
+ {
+  "name": "Sage accounting",
+  "other_names": [
+   "Sage 50"
+  ]
+ },
+ {
+  "name": "Salesforce"
+ },
+ {
+  "name": "HubSpot"
+ },
+ {
+  "name": "CRM software",
+  "other_names": [
+   "CRM",
+   "CRM systems"
+  ]
+ },
+ {
+  "name": "ERP systems",
+  "other_names": [
+   "ERP"
+  ]
+ },
+ {
+  "name": "Workday",
+  "exact": [
+   "Workday"
+  ]
+ },
+ {
+  "name": "BambooHR"
+ },
+ {
+  "name": "Shopify"
+ },
+ {
+  "name": "WordPress"
+ },
+ {
+  "name": "Zendesk"
+ },
+ {
+  "name": "Adobe Photoshop",
+  "other_names": [
+   "Photoshop"
+  ]
+ },
+ {
+  "name": "Adobe Illustrator",
+  "exact": [
+   "Illustrator"
+  ]
+ },
+ {
+  "name": "Adobe InDesign",
+  "other_names": [
+   "InDesign"
+  ]
+ },
+ {
+  "name": "Adobe Premiere Pro",
+  "other_names": [
+   "Premiere Pro"
+  ]
+ },
+ {
+  "name": "Adobe After Effects",
+  "other_names": [
+   "After Effects"
+  ]
+ },
+ {
+  "name": "Adobe Creative Suite",
+  "other_names": [
+   "Creative Cloud",
+   "Adobe Creative Cloud",
+   "Creative Suite"
+  ]
+ },
+ {
+  "name": "Figma"
+ },
+ {
+  "name": "Sketch",
+  "exact": [
+   "Sketch"
+  ]
+ },
+ {
+  "name": "Canva"
+ },
+ {
+  "name": "AutoCAD"
+ },
+ {
+  "name": "SolidWorks"
+ },
+ {
+  "name": "Revit"
+ },
+ {
+  "name": "Blender",
+  "exact": [
+   "Blender"
+  ]
+ },
+ {
+  "name": "User experience design",
+  "other_names": [
+   "UX",
+   "UX design"
+  ]
+ },
+ {
+  "name": "User interface design",
+  "other_names": [
+   "UI design",
+   "UI"
+  ]
+ },
+ {
+  "name": "Polish",
+  "exact": [
+   "Polish"
+  ]
+ },
+ {
+  "name": "Perl",
+  "exact": [
+   "Perl"
+  ]
+ },
+ {
+  "name": "Groovy",
+  "exact": [
+   "Groovy"
+  ]
+ },
+ {
+  "name": "Scratch",
+  "exact": [
+   "Scratch"
+  ]
+ },
+ {
+  "name": "Puppet",
+  "exact": [
+   "Puppet"
+  ]
+ },
+ {
+  "name": "Unity",
+  "exact": [
+   "Unity"
+  ]
+ },
+ {
+  "name": "Lisp",
+  "exact": [
+   "Lisp"
+  ]
+ },
+ {
+  "name": "Pascal",
+  "exact": [
+   "Pascal"
+  ]
+ },
+ {
+  "name": "Agile development",
+  "other_names": [
+   "agile methodology",
+   "agile methodologies",
+   "agile methods",
+   "agile working"
+  ],
+  "exact": [
+   "Agile"
+  ]
+ },
+ {
+  "name": "work in teams",
+  "other_names": [
+   "teamwork",
+   "team work",
+   "team player",
+   "team working"
+  ]
+ },
+ {
+  "name": "lead a team",
+  "other_names": [
+   "team leadership",
+   "team management",
+   "leading teams"
+  ]
+ },
+ {
+  "name": "leadership principles",
+  "other_names": [
+   "leadership",
+   "leadership skills"
+  ]
+ },
+ {
+  "name": "communication",
+  "other_names": [
+   "communication skills",
+   "written communication",
+   "verbal communication"
+  ]
+ },
+ {
+  "name": "manage time",
+  "other_names": [
+   "time management"
+  ]
+ },
+ {
+  "name": "think creatively",
+  "other_names": [
+   "creativity",
+   "creative thinking"
+  ]
+ },
+ {
+  "name": "exercise patience",
+  "other_names": [
+   "patience"
+  ]
+ },
+ {
+  "name": "Public speaking",
+  "other_names": [
+   "presentation skills",
+   "giving presentations"
+  ]
+ },
+ {
+  "name": "Negotiation",
+  "other_names": [
+   "negotiating",
+   "negotiation skills",
+   "contract negotiation",
+   "price negotiation"
+  ]
+ },
+ {
+  "name": "Driving licence",
+  "other_names": [
+   "driver's licence",
+   "driver's license",
+   "driving license",
+   "driver license"
+  ]
+ },
+ {
+  "name": "train employees",
+  "other_names": [
+   "staff training",
+   "training staff",
+   "employee training",
+   "team training"
+  ]
+ },
+ {
+  "name": "Critical thinking"
+ },
+ {
+  "name": "Decision making"
+ },
+ {
+  "name": "Adaptability"
+ },
+ {
+  "name": "Multitasking"
+ },
+ {
+  "name": "Payroll",
+  "other_names": [
+   "payroll processing",
+   "payroll administration"
+  ]
+ },
+ {
+  "name": "manage budgets",
+  "other_names": [
+   "budgeting",
+   "budget management",
+   "budget planning"
+  ]
+ },
+ {
+  "name": "Bank reconciliation",
+  "other_names": [
+   "account reconciliation"
+  ]
+ },
+ {
+  "name": "Accounts payable"
+ },
+ {
+  "name": "Accounts receivable"
+ },
+ {
+  "name": "manage cash flow",
+  "other_names": [
+   "cash flow",
+   "cash flow forecasting",
+   "cash flow management"
+  ]
+ },
+ {
+  "name": "Tax returns",
+  "other_names": [
+   "tax return preparation",
+   "VAT returns",
+   "tax filing"
+  ]
+ },
+ {
+  "name": "international financial reporting standards",
+  "exact": [
+   "IFRS"
+  ]
+ },
+ {
+  "name": "GAAP"
+ },
+ {
+  "name": "Credit control"
+ },
+ {
+  "name": "Invoicing"
+ },
+ {
+  "name": "control of expenses",
+  "other_names": [
+   "cost control",
+   "cost management"
+  ]
+ },
+ {
+  "name": "Menu planning",
+  "other_names": [
+   "menu development"
+  ]
+ },
+ {
+  "name": "food safety principles",
+  "other_names": [
+   "food safety",
+   "food hygiene",
+   "food handling"
+  ]
+ },
+ {
+  "name": "apply HACCP",
+  "other_names": [
+   "HACCP"
+  ]
+ },
+ {
+  "name": "Food preparation",
+  "other_names": [
+   "food prep"
+  ]
+ },
+ {
+  "name": "Cooking"
+ },
+ {
+  "name": "Baking"
+ },
+ {
+  "name": "Pastry making",
+  "other_names": [
+   "pastry"
+  ]
+ },
+ {
+  "name": "Knife skills"
+ },
+ {
+  "name": "maintain stock control systems",
+  "other_names": [
+   "stock control",
+   "stock management",
+   "stock rotation"
+  ]
+ },
+ {
+  "name": "administer prescribed medication",
+  "other_names": [
+   "medication administration",
+   "administering medication",
+   "administration of medication",
+   "giving medication"
+  ]
+ },
+ {
+  "name": "carry out wound care",
+  "other_names": [
+   "wound care",
+   "wound dressing"
+  ]
+ },
+ {
+  "name": "perform venepuncture procedures",
+  "other_names": [
+   "venepuncture",
+   "venipuncture",
+   "blood taking"
+  ]
+ },
+ {
+  "name": "Cannulation",
+  "other_names": [
+   "IV cannulation"
+  ]
+ },
+ {
+  "name": "monitor patient's vital signs",
+  "other_names": [
+   "vital signs"
+  ]
+ },
+ {
+  "name": "Patient records",
+  "other_names": [
+   "patient documentation",
+   "medical records"
+  ]
+ },
+ {
+  "name": "Basic life support",
+  "other_names": [
+   "BLS"
+  ]
+ },
+ {
+  "name": "Advanced life support",
+  "other_names": [
+   "ALS"
+  ]
+ },
+ {
+  "name": "CPR",
+  "other_names": [
+   "cardiopulmonary resuscitation"
+  ]
+ },
+ {
+  "name": "triage clients",
+  "other_names": [
+   "triage"
+  ]
+ },
+ {
+  "name": "Patient care",
+  "other_names": [
+   "nursing care",
+   "bedside care"
+  ]
+ },
+ {
+  "name": "Lead generation",
+  "other_names": [
+   "generating leads",
+   "sales prospecting",
+   "prospecting"
+  ]
+ },
+ {
+  "name": "Product demonstrations",
+  "other_names": [
+   "product demo",
+   "product demonstration"
+  ]
+ },
+ {
+  "name": "B2B sales",
+  "other_names": [
+   "business to business sales",
+   "B2B"
+  ]
+ },
+ {
+  "name": "B2C sales",
+  "other_names": [
+   "B2C"
+  ]
+ },
+ {
+  "name": "Upselling",
+  "other_names": [
+   "cross-selling"
+  ]
+ },
+ {
+  "name": "Account management",
+  "other_names": [
+   "key account management"
+  ]
+ },
+ {
+  "name": "Closing deals",
+  "other_names": [
+   "closing sales",
+   "deal closing"
+  ]
+ },
+ {
+  "name": "Lesson planning",
+  "other_names": [
+   "lesson plans",
+   "planning lessons"
+  ]
+ },
+ {
+  "name": "perform classroom management",
+  "other_names": [
+   "classroom management",
+   "behaviour management"
+  ]
+ },
+ {
+  "name": "special needs education",
+  "other_names": [
+   "special educational needs",
+   "special needs",
+   "SEND",
+   "SEN support"
+  ]
+ },
+ {
+  "name": "Phonics"
+ },
+ {
+  "name": "contribute to the safeguarding of children",
+  "other_names": [
+   "child safeguarding",
+   "child protection"
+  ]
+ }
+]

@@ -1,0 +1,7 @@
+fastapi==0.169.0
+numpy==2.5.5
+onnxruntime==1.32.0
+snowballstemmer==3.2.1
+spacy==3.8.21
+tokenizers==1.0.1
+uvicorn==0.58.0

@@ -1,0 +1,17 @@
+Lena Fischer
+Sales Representative
+lena.fischer@example.com
+
+Experience
+Field Sales, Coral Drinks, 2021 to 2026
+- Won 45 new shops through [[cold calling]] and visits
+- Handled [[contract negotiation]] with regional buyers
+- Used [[Salesforce]] to track every lead
+- Beat my target four years in a row
+- Gave [[product demonstrations]] at trade fairs
+
+Skills
+[[Negotiation]], [[customer service]], [[account management]], [[lead generation]], [[public speaking]]
+
+Languages
+[[English]], [[German]]

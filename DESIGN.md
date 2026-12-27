@@ -79,11 +79,10 @@ components:
     rounded: "{rounded.control}"
     padding: "0.5rem 0.75rem"
   skill-chip:
+    backgroundColor: "{colors.mark}"
     textColor: "{colors.night}"
     rounded: "{rounded.chip}"
     padding: "0.25rem 0.75rem"
-  skill-chip-named:
-    backgroundColor: "{colors.mark}"
   mark-match:
     backgroundColor: "{colors.match-fill}"
     textColor: "{colors.night}"
@@ -175,7 +174,7 @@ Before changing the font, check the space after "CV". Some fonts, such as Onest,
 - **CV drop area** (`.file`): `--tint` with a `2px` dashed `--field` border. The border turns solid once a file is chosen or dragged over it.
 - **Highlighted skill** (`.mark`): `--mark` before a check, `--match-fill` when found, `--missing-fill` with a `1.5px` dashed outline when missing. Corners are `0.25em`.
 - **Result label** (`.skill-state`): a check icon and "In your CV", or a circle and "Missing". Icons are drawn with strokes, not filled.
-- **Skill chip** (landing page): a `1px` `--line` border and `0.25rem 0.75rem` padding. It fills with `--mark` when the pasted offer names the skill.
+- **Skill chip** (landing page): one for each skill the pasted offer names, filled with `--mark`, with a `1px` darker border and `0.25rem 0.75rem` padding.
 - **Skill blocks** (`.meter`): one block per skill, filled with `--match` when found and outlined in `--missing` when missing.
 - **Focus:** a `3px` outline in the region's button color, `2px` away from the part.
 - **Navbar** (`.navbar`): `--paper` with a `1px` `--line` border under it, at least `4.5rem` high, on both pages. It stays in place while scrolling. The landing page has "How it works", "Questions" and "Check my CV"; narrow phones keep only the button. The matching page has "How it works".
@@ -190,7 +189,7 @@ The light is the one authored movement, and it moves slowly.
 
 ## Pages
 
-- **Landing** (`frontend/index.html`, `frontend/src/landing.css`): static HTML with two small scripts. `scan.js` runs the scan, and without it the page shows the finished result. `offer.js` finds the skills in a pasted job offer and hands the whole offer to the matching page inside the same tab. One action, "Check my CV".
+- **Landing** (`frontend/index.html`, `frontend/src/landing.css`): static HTML with two small scripts. `scan.js` runs the scan, and without it the page shows the finished result. `offer.js` asks the backend for the skills in a pasted job offer and hands the whole offer to the matching page inside the same tab. One action, "Check my CV".
   - Order: centred opening, sample check, steps, job offer tool, before and after, questions, close.
   - Each section shows a real piece of the product. Don't fill a section with large words alone, and don't put small labels above headings.
   - Questions are native `<details>`. The one about what is saved starts open.
