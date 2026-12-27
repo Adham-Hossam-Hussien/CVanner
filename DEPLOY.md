@@ -32,18 +32,30 @@ MYSQLUSER=${{MySQL.MYSQLUSER}}
 MYSQLPASSWORD=${{MySQL.MYSQLPASSWORD}}
 MYSQLDATABASE=${{MySQL.MYSQLDATABASE}}
 SKILL_SERVICE_URL=http://${{nlp.RAILWAY_PRIVATE_DOMAIN}}:8090
-ORIGIN_SECRET=${{secret(48)}}
 ```
 
-Railway makes a random value for `ORIGIN_SECRET`. Give only `backend` a public address, under Settings, Networking. `nlp` and `MySQL` stay private.
+Add one more variable, `ORIGIN_SECRET`, with a long random value. This PowerShell command puts one on the clipboard without showing it:
+
+```powershell
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | ForEach-Object { $_.ToString('x2') }) | Set-Clipboard
+```
+
+Paste the same value into Vercel in step 2. Give only `backend` a public address, under Settings, Networking. `nlp` and `MySQL` stay private.
 
 New code doesn't go online by itself. After a merge, open the service, press Ctrl+K and choose "Deploy latest commit".
 
 ## 2. Vercel
 
 1. Check that `frontend/vercel.json` has the public address of `backend`. Visitors' CVs are sent there, so it must be the exact address Railway shows.
-2. Import this repository and set the root directory to `frontend`. Vercel recognises Vite by itself.
-3. Copy the value of `ORIGIN_SECRET` from Railway into an environment variable with the same name in Vercel. Vercel adds it to every request, so the backend knows the visitor's address is real. Without it, the limits count all visitors of the site together.
+2. Create an empty project. Importing this repository by its link would make a second copy of it on GitHub.
+3. Add the environment variable `ORIGIN_SECRET` with the same value as on Railway. Vercel adds it to every request, so the backend knows the visitor's address is real. Without it, the limits count all visitors of the site together.
+4. Send the site from the `frontend` folder. The first time, log in with `npx.cmd vercel login` and choose the project with `npx.cmd vercel link`.
+
+```powershell
+npx.cmd vercel deploy --prod
+```
+
+Send it again after every change to the site.
 
 ## 3. Check it
 
