@@ -28,10 +28,11 @@ public class MatchResultController {
 	@PostMapping("/candidates/{candidateId}/jobs/{jobId}")
 	public ResponseEntity<MatchResultResponse> calculateMatch(
 	        @PathVariable long candidateId,
-	        @PathVariable long jobId) {
+	        @PathVariable long jobId,
+	        @RequestHeader(name = "X-CV-Code", required = false) String cvCode) {
 
 	    MatchResultResponse response =
-	            matchScoringService.calculateMatch(candidateId, jobId);
+	            matchScoringService.calculateMatch(candidateId, jobId, cvCode);
 
 	    return ResponseEntity.ok(response);
 	}

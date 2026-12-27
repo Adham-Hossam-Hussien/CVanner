@@ -16,9 +16,11 @@ import com.example.resumeats.Entity.Candidate;
 import com.example.resumeats.dto.ResumeAnalysisResponse;
 import com.example.resumeats.dto.ResumeContactInfo;
 import com.example.resumeats.service.CandidateService;
+import com.example.resumeats.service.CleanText;
 import com.example.resumeats.service.PdfTextExtractionService;
 import com.example.resumeats.service.ResumeParserService;
 import com.example.resumeats.service.ResumeSkillsExtractionService;
+import com.example.resumeats.service.SecretCodes;
 
 @RestController
 @RequestMapping("/api/resumes")
@@ -53,6 +55,13 @@ public class ResumeController {
 			@RequestParam("file") MultipartFile file,
 			@RequestParam("name") String name)
 			throws IOException{
+		String cleanName = CleanText.oneLine(name);
+		if (cleanName.isEmpty()) {
+			throw new IllegalArgumentException("Name is required");
+		}
+		if (cleanName.length() > 120) {
+			throw new IllegalArgumentException("Name is too long");
+		}
 		// Extract text from PDF
 		String extractedText=pdfService.extractText(file);
 		// Extract Contact Info From PDF
@@ -60,13 +69,16 @@ public class ResumeController {
 		// Extract Skills
 		Set<String> skillExtraction = skillsExtractionService.extractSkills(extractedText);
 		
-		Candidate savedCandidate = candidateService.saveParsedResume(name,file.getOriginalFilename(), extractedText, contactInfo, skillExtraction);
+		// Only the visitor who gets this code can check this CV
+		String cvCode = SecretCodes.create();
+		Candidate savedCandidate = candidateService.saveParsedResume(cleanName,file.getOriginalFilename(), extractedText, contactInfo, skillExtraction, cvCode);
 		
 		ResumeAnalysisResponse analysisResponse = new ResumeAnalysisResponse();
 		analysisResponse.setContactInfo(contactInfo);
 		analysisResponse.setSkills(skillExtraction);
 		analysisResponse.setCandidateName(savedCandidate.getName());
 		analysisResponse.setCandidateId(savedCandidate.getId());
+		analysisResponse.setCvCode(cvCode);
 		
 		return ResponseEntity.status(HttpStatus.CREATED).body(analysisResponse);
 		

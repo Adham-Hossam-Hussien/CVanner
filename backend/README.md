@@ -103,7 +103,7 @@ npm run dev
 
 Open http://localhost:5173. The landing page is at `/` and the matching page is at `/check.html`.
 
-In development, requests to `/api` are forwarded to the backend at http://localhost:8081, so call paths like `/api/jobs/page?title=java` without a host. This applies only to `npm run dev`. A deployed site will need its own routing to the backend.
+In development, requests to `/api` are forwarded to the backend at http://localhost:8081, so call paths like `/api/jobs/find-skills` without a host. This applies only to `npm run dev`. A deployed site will need its own routing to the backend.
 
 Run these from `frontend/`:
 
@@ -116,6 +116,22 @@ Run these from `frontend/`:
 
 ## API
 
+There is no login yet, so the addresses marked "hidden" answer 404. They show other people's CV details or job offers, and the site doesn't use them. To use them on your own computer, add `lists.enabled=true` to `backend/local.properties` and restart the backend. Don't turn them on for a public site.
+
+### Limits on input
+
+Input that breaks a limit gets a `400` or `413`, and nothing is saved.
+
+| Input | Limit |
+| --- | --- |
+| PDF | 1 MB, 50 pages, 100,000 characters of text. Broken files and files with a password are refused |
+| Candidate name | 120 characters |
+| Job | Title of 255 characters, description of 10,000, and 1 to 500 skills of 100 characters |
+| Job offer text | 100,000 characters |
+| Any other request | 1 MB |
+
+Names and titles are cleaned of line breaks and invisible control characters. Characters like `<` and `'` are kept, because real names and offers use them. Queries go through Spring Data, which sends values apart from the SQL, and React shows them as text. Keep it that way: don't build SQL from strings, and don't use `dangerouslySetInnerHTML`.
+
 ### Resumes
 
 Send the PDF as form data in a field called `file`.
@@ -124,18 +140,18 @@ Send the PDF as form data in a field called `file`.
 | --- | --- | --- |
 | POST | `/api/resumes` | Return the text of the PDF |
 | POST | `/api/resumes/extract-contact-info` | Return the contact details found |
-| POST | `/api/resumes/analyze-and-save` | Extract contact details and skills, then save the candidate. Also needs a `name` field |
+| POST | `/api/resumes/analyze-and-save` | Extract contact details and skills, then save the candidate. Also needs a `name` field. The answer includes a secret `cvCode` |
 
 ### Candidates
 
 | Method | Path | What it does |
 | --- | --- | --- |
-| POST | `/api/candidates` | Create a candidate from JSON: `name`, `email`, `skillNames`, and optional `phone`, `githubUrl`, `linkedinUrl` |
-| GET | `/api/candidates/page` | List all candidates, in pages |
-| GET | `/api/candidates/search?name=` | Search by name |
-| GET | `/api/candidates/search/skill?skillName=` | Search by skill |
-| GET | `/api/candidates/search/by-job?jobId=&minScore=` | Find candidates scored at or above `minScore` for a job |
-| GET | `/api/candidates/search/by-job/page?jobId=&minScore=` | The same search, in pages |
+| POST | `/api/candidates` | Hidden. Create a candidate from JSON: `name`, `email`, `skillNames`, and optional `phone`, `githubUrl`, `linkedinUrl` |
+| GET | `/api/candidates/page` | Hidden. List all candidates, in pages |
+| GET | `/api/candidates/search?name=` | Hidden. Search by name |
+| GET | `/api/candidates/search/skill?skillName=` | Hidden. Search by skill |
+| GET | `/api/candidates/search/by-job?jobId=&minScore=` | Hidden. Find candidates scored at or above `minScore` for a job |
+| GET | `/api/candidates/search/by-job/page?jobId=&minScore=` | Hidden. The same search, in pages |
 
 ### Jobs
 
@@ -144,7 +160,7 @@ Send the PDF as form data in a field called `file`.
 | POST | `/api/jobs` | Create a job from JSON: `title`, `description`, `requiredSkillNames` |
 | POST | `/api/jobs/read-link` | Return the text of the job offer at a link, from JSON: `url`. Nothing is saved |
 | POST | `/api/jobs/find-skills` | Return the skills named in `text`, without saving anything |
-| GET | `/api/jobs/page?title=` | Search jobs by title, in pages |
+| GET | `/api/jobs/page?title=` | Hidden. Search jobs by title, in pages |
 
 `read-link` opens only public `http` and `https` addresses on their normal ports. Addresses on this machine or a private network are refused, also after a redirect. It can't read pages that need a login or build the offer with JavaScript.
 
@@ -160,8 +176,8 @@ One visitor can open 10 links per minute, and gets a `429` with a `Retry-After` 
 
 | Method | Path | What it does |
 | --- | --- | --- |
-| POST | `/api/matches/candidates/{candidateId}/jobs/{jobId}` | Calculate and save a match score |
-| GET | `/api/matches/jobs/{jobId}/ranking` | Rank the candidates already scored for a job |
+| POST | `/api/matches/candidates/{candidateId}/jobs/{jobId}` | Calculate and save a match score. Needs the CV's `cvCode` in the `X-CV-Code` header, and answers 404 without it |
+| GET | `/api/matches/jobs/{jobId}/ranking` | Hidden. Rank the candidates already scored for a job |
 
 Paths ending in `/page` also accept `page` (starts at 0), `size` (up to 100), `sortBy` and `direction` (`ASC` or `DESC`).
 

@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -29,6 +30,12 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.badRequest().body(errors);
 		}
 	
+	// Such as letters where a number belongs. The value isn't repeated in the answer.
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ResponseEntity<Map<String, String>> handleWrongType(MethodArgumentTypeMismatchException ex) {
+		return ResponseEntity.badRequest().body(Map.of("error", "Value is not valid"));
+	}
+
 	@ExceptionHandler(TooManyRequestsException.class)
 	public ResponseEntity<Map<String, String>> handleTooManyRequests(TooManyRequestsException ex) {
 		return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)

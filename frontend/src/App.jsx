@@ -271,6 +271,7 @@ export default function App() {
                     id="name"
                     label="Your name"
                     autoComplete="name"
+                    maxLength={120}
                     value={name}
                     error={errors.name}
                     onChange={(event) => {

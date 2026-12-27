@@ -8,6 +8,12 @@ const MESSAGES = {
     "CVanner can't look for skills right now. Try again in a few minutes.",
   'Text is too long': 'This text is too long to check. Remove what you don\'t need, then try again.',
   'PDF file is empty': 'This PDF is empty. Choose another file.',
+  'File is not a PDF': "This file isn't a PDF. Save your CV as a PDF, then choose it here.",
+  'PDF could not be read':
+    "We couldn't open this PDF. It may be damaged or have a password. Export it again, then choose the new file.",
+  'PDF has too many pages': 'This PDF has more than 50 pages. Choose a file with only your CV.',
+  'PDF is too complex': 'This PDF is too complex to read. Export a simpler version of your CV, then choose it here.',
+  'Name is too long': 'This name is too long. Use up to 120 characters.',
   'Job link is not valid': "This link can't be opened. Check it, or paste the text of the offer instead.",
   'Job site refused the visit':
     "This site limits automated visits, so CVanner can't read the offer there. Open the page yourself, copy the text of the offer and paste it here.",
@@ -75,7 +81,7 @@ export async function checkMatch({ name, file, title, skills }) {
 
   const match = await post(
     `/api/matches/candidates/${cv.candidateId}/jobs/${job.id}`,
-    {},
+    { headers: { 'X-CV-Code': cv.cvCode } },
     "Your CV was read, but the score couldn't be worked out. Try again.",
   )
 

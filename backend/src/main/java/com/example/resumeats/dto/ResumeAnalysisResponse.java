@@ -8,8 +8,15 @@ public class ResumeAnalysisResponse {
 	private Set<String> skills;
 	private Long candidateId;
 	private String candidateName;
+	private String cvCode;
 	
 	
+	public String getCvCode() {
+		return cvCode;
+	}
+	public void setCvCode(String cvCode) {
+		this.cvCode = cvCode;
+	}
 	public Long getCandidateId() {
 		return candidateId;
 	}

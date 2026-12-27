@@ -1,6 +1,8 @@
 package com.example.resumeats.controller;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,12 +23,14 @@ import com.example.resumeats.dto.FoundSkill;
 import com.example.resumeats.dto.JobLinkRequest;
 import com.example.resumeats.dto.JobLinkResponse;
 import com.example.resumeats.dto.JobPostingRequest;
+import com.example.resumeats.service.CleanText;
 import com.example.resumeats.service.JobLinkRateLimiter;
 import com.example.resumeats.service.JobLinkService;
 import com.example.resumeats.service.JobPostingService;
 import com.example.resumeats.service.ResumeSkillsExtractionService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/jobs")
@@ -46,13 +50,19 @@ public class JobPostingController {
 	}
 	
 	@PostMapping()
-	public ResponseEntity<JobPosting> createJob(@RequestBody JobPostingRequest request){
+	public ResponseEntity<JobPosting> createJob(@Valid @RequestBody JobPostingRequest request){
 		
+		String title = CleanText.oneLine(request.getTitle());
+		Set<String> skillNames = request.getRequiredSkillNames().stream().map(CleanText::oneLine)
+				.filter(skill -> !skill.isEmpty()).collect(Collectors.toSet());
+		if (title.isEmpty() || skillNames.isEmpty()) {
+			throw new IllegalArgumentException("Job title and skills are required");
+		}
 		JobPosting job = new JobPosting();
-		job.setTitle(request.getTitle());
+		job.setTitle(title);
 		job.setDescription(request.getDescription());
 		
-		JobPosting savedJob = jobPostingService.saveJobPosting(job, request.getRequiredSkillNames());
+		JobPosting savedJob = jobPostingService.saveJobPosting(job, skillNames);
 		
 		return ResponseEntity.status(HttpStatus.CREATED).body(savedJob);
 	}

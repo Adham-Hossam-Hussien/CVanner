@@ -50,7 +50,7 @@ public class CandidateService {
 		return candidateRepository.save(candidate);
 	}
 	@Transactional
-	public Candidate saveParsedResume(String name,String resumeFileName,String rawText,ResumeContactInfo contactInfo,Set<String>skillsNames ) {
+	public Candidate saveParsedResume(String name,String resumeFileName,String rawText,ResumeContactInfo contactInfo,Set<String>skillsNames, String cvCode) {
 	
 		Candidate candidate= new Candidate();
 		candidate.setEmail(contactInfo.getEmail());
@@ -59,7 +59,9 @@ public class CandidateService {
 		candidate.setName(name);
 		candidate.setPhone(contactInfo.getPhone());
 		candidate.setRawText(rawText);
-		candidate.setResumeFileName(resumeFileName);
+		String fileName = CleanText.oneLine(resumeFileName);
+		candidate.setResumeFileName(fileName.substring(0, Math.min(fileName.length(), 255)));
+		candidate.setCvCodeHash(SecretCodes.hash(cvCode));
 		
 		return saveCandidate(candidate, skillsNames);
 		
