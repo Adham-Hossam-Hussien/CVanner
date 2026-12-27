@@ -13,6 +13,7 @@ const MESSAGES = {
     "We couldn't open this PDF. It may be damaged or have a password. Export it again, then choose the new file.",
   'PDF has too many pages': 'This PDF has more than 50 pages. Choose a file with only your CV.',
   'PDF is too complex': 'This PDF is too complex to read. Export a simpler version of your CV, then choose it here.',
+  'Too many CVs uploaded': 'You uploaded a lot of CVs in a short time. Try again in an hour.',
   'Name is too long': 'This name is too long. Use up to 120 characters.',
   'Job link is not valid': "This link can't be opened. Check it, or paste the text of the offer instead.",
   'Job site refused the visit':

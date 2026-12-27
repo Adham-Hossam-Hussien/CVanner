@@ -21,6 +21,9 @@ import com.example.resumeats.service.PdfTextExtractionService;
 import com.example.resumeats.service.ResumeParserService;
 import com.example.resumeats.service.ResumeSkillsExtractionService;
 import com.example.resumeats.service.SecretCodes;
+import com.example.resumeats.service.UploadRateLimiter;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/resumes")
@@ -30,22 +33,27 @@ public class ResumeController {
 	private final ResumeParserService parserService;
 	private final ResumeSkillsExtractionService skillsExtractionService;
 	private final CandidateService candidateService;
+	private final UploadRateLimiter uploadRateLimiter;
 
-	public ResumeController(PdfTextExtractionService pdfService , ResumeParserService parserService, ResumeSkillsExtractionService skillsExtractionService,CandidateService candidateService) {
+	public ResumeController(PdfTextExtractionService pdfService , ResumeParserService parserService, ResumeSkillsExtractionService skillsExtractionService,CandidateService candidateService,
+			UploadRateLimiter uploadRateLimiter) {
 		this.pdfService = pdfService;
 		this.parserService=parserService;
 		this.skillsExtractionService=skillsExtractionService;
 		this.candidateService = candidateService;
+		this.uploadRateLimiter = uploadRateLimiter;
 	}
 	
 	@PostMapping
-	public ResponseEntity<String> extractText (@RequestParam("file") MultipartFile file)throws IOException{
+	public ResponseEntity<String> extractText (@RequestParam("file") MultipartFile file, HttpServletRequest visitor)throws IOException{
+		uploadRateLimiter.count(visitor.getRemoteAddr());
 		String extractedText = pdfService.extractText(file);
 		return ResponseEntity.ok().contentType(MediaType.TEXT_PLAIN).body(extractedText);
 		
 	}
 	@PostMapping("/extract-contact-info")
-	public ResponseEntity<ResumeContactInfo> extractContactInfo (@RequestParam("file") MultipartFile file)throws IOException{
+	public ResponseEntity<ResumeContactInfo> extractContactInfo (@RequestParam("file") MultipartFile file, HttpServletRequest visitor)throws IOException{
+		uploadRateLimiter.count(visitor.getRemoteAddr());
 		String extractedText = pdfService.extractText(file);
 		ResumeContactInfo contactInfo = parserService.extractContactInfo(extractedText);
 		return ResponseEntity.ok(contactInfo);
@@ -53,8 +61,10 @@ public class ResumeController {
 	@PostMapping("/analyze-and-save")
 	public ResponseEntity<ResumeAnalysisResponse> analyzeResume(
 			@RequestParam("file") MultipartFile file,
-			@RequestParam("name") String name)
+			@RequestParam("name") String name,
+			HttpServletRequest visitor)
 			throws IOException{
+		uploadRateLimiter.count(visitor.getRemoteAddr());
 		String cleanName = CleanText.oneLine(name);
 		if (cleanName.isEmpty()) {
 			throw new IllegalArgumentException("Name is required");

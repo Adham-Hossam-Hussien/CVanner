@@ -114,6 +114,10 @@ Run these from `frontend/`:
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run Oxlint |
 
+## Put it online
+
+See [DEPLOY.md](../DEPLOY.md).
+
 ## API
 
 There is no login yet, so the addresses marked "hidden" answer 404. They show other people's CV details or job offers, and the site doesn't use them. To use them on your own computer, add `lists.enabled=true` to `backend/local.properties` and restart the backend. Don't turn them on for a public site.
@@ -164,7 +168,7 @@ Send the PDF as form data in a field called `file`.
 
 `read-link` opens only public `http` and `https` addresses on their normal ports. Addresses on this machine or a private network are refused, also after a redirect. It can't read pages that need a login or build the offer with JavaScript.
 
-One visitor can open 10 links per minute, and gets a `429` with a `Retry-After` header after that. Change the number with `job-link.max-per-minute` in `application.properties`. Visitors are told apart by IP address, and the counts are kept in memory by each server. If the site runs behind a proxy, set `server.forward-headers-strategy=native` so the backend sees the visitor's address instead of the proxy's. Without it, all visitors share one limit.
+One visitor can open 10 links per minute and upload 30 CVs per hour, and gets a `429` with a `Retry-After` header after that. Change the numbers with `job-link.max-per-minute` and `upload.max-per-hour` in `application.properties`. Visitors are told apart by IP address, and the counts are kept in memory by each server. If the site runs behind a proxy, set `server.forward-headers-strategy=native` so the backend sees the visitor's address instead of the proxy's. Without it, all visitors share the same limits.
 
 ### Skills
 
