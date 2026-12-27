@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -39,14 +40,21 @@ public class SkillServiceClient {
 
 	private final RestClient client;
 
-	public SkillServiceClient(@Value("${skill-service.url}") String url) {
+	SkillServiceClient(String url) {
+		this(url, Duration.ofSeconds(2), Duration.ofSeconds(10));
+	}
+
+	@Autowired
+	public SkillServiceClient(@Value("${skill-service.url}") String url,
+			@Value("${skill-service.connect-timeout:2s}") Duration connectTimeout,
+			@Value("${skill-service.read-timeout:10s}") Duration readTimeout) {
 		// The service only speaks HTTP/1.1. Java would first try to switch it to HTTP/2.
 		HttpClient http = HttpClient.newBuilder()
 				.version(HttpClient.Version.HTTP_1_1)
-				.connectTimeout(Duration.ofSeconds(2))
+				.connectTimeout(connectTimeout)
 				.build();
 		JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory(http);
-		requests.setReadTimeout(Duration.ofSeconds(10));
+		requests.setReadTimeout(readTimeout);
 		this.client = RestClient.builder().baseUrl(url).requestFactory(requests).build();
 	}
 
