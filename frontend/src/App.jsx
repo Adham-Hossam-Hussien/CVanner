@@ -226,6 +226,7 @@ export default function App() {
 
   let offerStatus = 'CVanner picks out the skills it knows.'
   if (opening) offerStatus = 'Opening the link…'
+  else if (link && errors.offer) offerStatus = "CVanner hasn't read this offer yet."
   else if (link) offerStatus = "That's a link. CVanner has to open it to read the offer."
   else if (reading) offerStatus = 'Looking for skills…'
   else if (offer.trim() && named.problem) offerStatus = named.problem
@@ -321,9 +322,16 @@ export default function App() {
                       </p>
                     )}
                     {link && !opening && (
-                      <button type="button" className="secondary" onClick={() => openLink(link)}>
-                        Open the link
-                      </button>
+                      <div className="link-actions">
+                        <button type="button" className="secondary" onClick={() => openLink(link)}>
+                          {errors.offer ? 'Try again' : 'Open the link'}
+                        </button>
+                        {errors.offer && (
+                          <a href={link} target="_blank" rel="noreferrer">
+                            Open the page in a new tab
+                          </a>
+                        )}
+                      </div>
                     )}
                     {skills.length > 0 && (
                       <ul>

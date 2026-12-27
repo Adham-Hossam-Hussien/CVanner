@@ -9,8 +9,10 @@ const MESSAGES = {
   'Text is too long': 'This text is too long to check. Remove what you don\'t need, then try again.',
   'PDF file is empty': 'This PDF is empty. Choose another file.',
   'Job link is not valid': "This link can't be opened. Check it, or paste the text of the offer instead.",
+  'Job site refused the visit':
+    "This site limits automated visits, so CVanner can't read the offer there. Open the page yourself, copy the text of the offer and paste it here.",
   'Job link could not be opened':
-    "This site didn't let CVanner open the page. Copy the text of the offer and paste it here instead.",
+    "CVanner couldn't open this page. Check the link, or copy the text of the offer and paste it here instead.",
   'Too many job links opened':
     'You opened a lot of links in a short time. Wait a minute, or copy the text of the offer and paste it here.',
   'No job offer found at this link':

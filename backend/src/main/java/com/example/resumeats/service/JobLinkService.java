@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 public class JobLinkService {
 
 	static final String INVALID = "Job link is not valid";
+	static final String REFUSED = "Job site refused the visit";
 	static final String UNREADABLE = "Job link could not be opened";
 	static final String NO_OFFER = "No job offer found at this link";
 
@@ -31,6 +32,8 @@ public class JobLinkService {
 		Document page;
 		try {
 			page = pageReader.read(uri);
+		} catch (WebPageReader.RefusedException e) {
+			throw new IllegalArgumentException(REFUSED, e);
 		} catch (IOException e) {
 			throw new IllegalArgumentException(UNREADABLE, e);
 		}

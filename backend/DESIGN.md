@@ -194,7 +194,7 @@ The light is the one authored movement, and it moves slowly.
   - Each section shows a real piece of the product. Don't fill a section with large words alone, and don't put small labels above headings.
   - Questions are native `<details>`. The one about what is saved starts open.
 - **Matching** (`frontend/check.html`, and `App.jsx`, `Result.jsx`, `check.css` in `frontend/src`): the React screen. One paper sheet over a brand green band.
-  - **Form:** the CV on the left, the whole job offer on the right, one button along the bottom. Skills found in the offer are listed as it's pasted. A pasted link opens at once and its text fills the same field; a typed link gets an "Open the link" button.
+  - **Form:** the CV on the left, the whole job offer on the right, one button along the bottom. Skills found in the offer are listed as it's pasted. A pasted link opens at once and its text fills the same field; a typed link gets an "Open the link" button. If a link can't be read, the button says "Try again" next to a link that opens the page in a new tab.
   - **Result:** replaces the form. The score sits in the band with one block per skill. Missing skills come first and largest, then the job offer itself, marked up: green is in the CV, red with a dashed outline is missing.
 
 Sam Taylor, the sample CV and the sample job offer are made up. The landing page says so under the sample check.

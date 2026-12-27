@@ -172,13 +172,22 @@ textarea[aria-invalid='true'] {
   margin-top: 0.25rem;
 }
 
-.found-skills .hint a {
+.found-skills a {
   color: var(--accent);
   text-underline-offset: 0.2em;
 }
 
-.found-skills > .secondary {
+.link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
   margin-top: 0.75rem;
+}
+
+.link-actions a {
+  padding-block: 0.625rem;
+  font-weight: 600;
 }
 
 .found-skills ul {
