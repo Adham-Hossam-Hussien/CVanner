@@ -53,7 +53,7 @@ Requires JDK 21 and a running MySQL server. Maven doesn't need installing, becau
    CREATE DATABASE resume_ats;
    ```
 
-2. Set your own MySQL login for this terminal. These values override the ones in `application.properties`:
+2. Set your own MySQL login for this terminal. The password isn't stored in the project, so the backend can't connect without it:
 
    ```powershell
    $env:SPRING_DATASOURCE_USERNAME = "your-mysql-user"
